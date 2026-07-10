@@ -850,7 +850,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_app_component_spec",
-      "community": 8,
+      "community": 9,
       "norm_label": "app.component.spec.ts"
     },
     {
@@ -860,7 +860,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_app_component",
-      "community": 8,
+      "community": 9,
       "norm_label": "app.component.ts"
     },
     {
@@ -870,7 +870,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "app_app_component_appcomponent",
-      "community": 8,
+      "community": 9,
       "norm_label": "appcomponent"
     },
     {
@@ -880,7 +880,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_app_config",
-      "community": 8,
+      "community": 9,
       "norm_label": "app.config.ts"
     },
     {
@@ -890,7 +890,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "app_app_config_appconfig",
-      "community": 8,
+      "community": 9,
       "norm_label": "appconfig"
     },
     {
@@ -1384,10 +1384,20 @@
       "norm_label": ".createreceipt()"
     },
     {
+      "label": ".payRequest()",
+      "file_type": "code",
+      "source_file": "src/app/core/services/api.service.ts",
+      "source_location": "L136",
+      "_origin": "ast",
+      "id": "services_api_service_apiservice_payrequest",
+      "community": 0,
+      "norm_label": ".payrequest()"
+    },
+    {
       "label": ".createHiredService()",
       "file_type": "code",
       "source_file": "src/app/core/services/api.service.ts",
-      "source_location": "L138",
+      "source_location": "L142",
       "_origin": "ast",
       "id": "services_api_service_apiservice_createhiredservice",
       "community": 0,
@@ -1397,7 +1407,7 @@
       "label": ".editServiceById()",
       "file_type": "code",
       "source_file": "src/app/core/services/api.service.ts",
-      "source_location": "L142",
+      "source_location": "L146",
       "_origin": "ast",
       "id": "services_api_service_apiservice_editservicebyid",
       "community": 0,
@@ -1407,7 +1417,7 @@
       "label": ".getHiredServicesByEntrepreneurId()",
       "file_type": "code",
       "source_file": "src/app/core/services/api.service.ts",
-      "source_location": "L146",
+      "source_location": "L150",
       "_origin": "ast",
       "id": "services_api_service_apiservice_gethiredservicesbyentrepreneurid",
       "community": 0,
@@ -1417,7 +1427,7 @@
       "label": ".getHiredServicesByCarrierId()",
       "file_type": "code",
       "source_file": "src/app/core/services/api.service.ts",
-      "source_location": "L150",
+      "source_location": "L154",
       "_origin": "ast",
       "id": "services_api_service_apiservice_gethiredservicesbycarrierid",
       "community": 0,
@@ -2277,7 +2287,7 @@
       "label": ".validateForm()",
       "file_type": "code",
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L134",
+      "source_location": "L127",
       "_origin": "ast",
       "id": "payment_form_payment_form_component_paymentformcomponent_validateform",
       "community": 2,
@@ -2287,7 +2297,7 @@
       "label": ".validateCardForm()",
       "file_type": "code",
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L145",
+      "source_location": "L138",
       "_origin": "ast",
       "id": "payment_form_payment_form_component_paymentformcomponent_validatecardform",
       "community": 2,
@@ -2297,31 +2307,21 @@
       "label": ".validateWalletForm()",
       "file_type": "code",
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L170",
+      "source_location": "L163",
       "_origin": "ast",
       "id": "payment_form_payment_form_component_paymentformcomponent_validatewalletform",
       "community": 2,
       "norm_label": ".validatewalletform()"
     },
     {
-      "label": ".buildReceiptPayload()",
+      "label": ".buildPaymentPayload()",
       "file_type": "code",
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L184",
+      "source_location": "L177",
       "_origin": "ast",
-      "id": "payment_form_payment_form_component_paymentformcomponent_buildreceiptpayload",
+      "id": "payment_form_payment_form_component_paymentformcomponent_buildpaymentpayload",
       "community": 2,
-      "norm_label": ".buildreceiptpayload()"
-    },
-    {
-      "label": ".buildHiredServicePayload()",
-      "file_type": "code",
-      "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L215",
-      "_origin": "ast",
-      "id": "payment_form_payment_form_component_paymentformcomponent_buildhiredservicepayload",
-      "community": 2,
-      "norm_label": ".buildhiredservicepayload()"
+      "norm_label": ".buildpaymentpayload()"
     },
     {
       "label": "create-request.component.spec.ts",
@@ -2330,7 +2330,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "create_request_create_request_component_spec",
-      "community": 10,
+      "community": 8,
       "norm_label": "create-request.component.spec.ts"
     },
     {
@@ -2340,7 +2340,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "create_request_create_request_component",
-      "community": 10,
+      "community": 8,
       "norm_label": "create-request.component.ts"
     },
     {
@@ -2350,7 +2350,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "create_request_create_request_component_createrequestcomponent",
-      "community": 10,
+      "community": 8,
       "norm_label": "createrequestcomponent"
     },
     {
@@ -2360,7 +2360,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "create_request_create_request_component_createrequestcomponent_constructor",
-      "community": 10,
+      "community": 8,
       "norm_label": ".constructor()"
     },
     {
@@ -2370,7 +2370,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "create_request_create_request_component_createrequestcomponent_ngoninit",
-      "community": 10,
+      "community": 8,
       "norm_label": ".ngoninit()"
     },
     {
@@ -2380,7 +2380,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "create_request_create_request_component_createrequestcomponent_submitrequest",
-      "community": 10,
+      "community": 8,
       "norm_label": ".submitrequest()"
     },
     {
@@ -2390,7 +2390,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "hired_services_hired_services_component_spec",
-      "community": 18,
+      "community": 8,
       "norm_label": "hired-services.component.spec.ts"
     },
     {
@@ -2400,7 +2400,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "hired_services_hired_services_component",
-      "community": 18,
+      "community": 8,
       "norm_label": "hired-services.component.ts"
     },
     {
@@ -2410,7 +2410,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "hired_services_hired_services_component_hiredservicescomponent",
-      "community": 18,
+      "community": 8,
       "norm_label": "hiredservicescomponent"
     },
     {
@@ -2420,7 +2420,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "hired_services_hired_services_component_hiredservicescomponent_constructor",
-      "community": 18,
+      "community": 8,
       "norm_label": ".constructor()"
     },
     {
@@ -2430,7 +2430,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "hired_services_hired_services_component_hiredservicescomponent_ngoninit",
-      "community": 18,
+      "community": 8,
       "norm_label": ".ngoninit()"
     },
     {
@@ -2630,7 +2630,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "search_carriers_search_carriers_component_spec",
-      "community": 9,
+      "community": 8,
       "norm_label": "search-carriers.component.spec.ts"
     },
     {
@@ -2640,7 +2640,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "search_carriers_search_carriers_component",
-      "community": 9,
+      "community": 8,
       "norm_label": "search-carriers.component.ts"
     },
     {
@@ -2650,7 +2650,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "search_carriers_search_carriers_component_searchcarrierscomponent",
-      "community": 9,
+      "community": 8,
       "norm_label": "searchcarrierscomponent"
     },
     {
@@ -2660,7 +2660,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "search_carriers_search_carriers_component_searchcarrierscomponent_constructor",
-      "community": 9,
+      "community": 8,
       "norm_label": ".constructor()"
     },
     {
@@ -2670,7 +2670,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "search_carriers_search_carriers_component_searchcarrierscomponent_ngoninit",
-      "community": 9,
+      "community": 8,
       "norm_label": ".ngoninit()"
     },
     {
@@ -2680,7 +2680,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "search_carriers_search_carriers_component_searchcarrierscomponent_filtercarriers",
-      "community": 9,
+      "community": 8,
       "norm_label": ".filtercarriers()"
     },
     {
@@ -2690,7 +2690,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "search_carriers_search_carriers_component_searchcarrierscomponent_submitrequest",
-      "community": 9,
+      "community": 8,
       "norm_label": ".submitrequest()"
     },
     {
@@ -2710,7 +2710,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "register_carrier_register_carrier_component",
-      "community": 11,
+      "community": 6,
       "norm_label": "register-carrier.component.ts"
     },
     {
@@ -2770,7 +2770,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "register_entreprenuer_register_entreprenuer_component_spec",
-      "community": 8,
+      "community": 10,
       "norm_label": "register-entreprenuer.component.spec.ts"
     },
     {
@@ -2780,7 +2780,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "register_entreprenuer_register_entreprenuer_component",
-      "community": 8,
+      "community": 10,
       "norm_label": "register-entreprenuer.component.ts"
     },
     {
@@ -2790,7 +2790,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "register_entreprenuer_register_entreprenuer_component_registerentreprenuercomponent",
-      "community": 8,
+      "community": 10,
       "norm_label": "registerentreprenuercomponent"
     },
     {
@@ -2800,7 +2800,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "register_entreprenuer_register_entreprenuer_component_registerentreprenuercomponent_constructor",
-      "community": 8,
+      "community": 10,
       "norm_label": ".constructor()"
     },
     {
@@ -2810,7 +2810,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "register_entreprenuer_register_entreprenuer_component_registerentreprenuercomponent_triggerfileinput",
-      "community": 8,
+      "community": 10,
       "norm_label": ".triggerfileinput()"
     },
     {
@@ -2820,7 +2820,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "register_entreprenuer_register_entreprenuer_component_registerentreprenuercomponent_onfileselected",
-      "community": 8,
+      "community": 10,
       "norm_label": ".onfileselected()"
     },
     {
@@ -2830,7 +2830,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "register_entreprenuer_register_entreprenuer_component_registerentreprenuercomponent_onsubmit",
-      "community": 8,
+      "community": 10,
       "norm_label": ".onsubmit()"
     },
     {
@@ -3200,7 +3200,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_main",
-      "community": 8,
+      "community": 9,
       "norm_label": "main.ts"
     },
     {
@@ -3258,7 +3258,7 @@
       "file_type": "code",
       "source_file": "src/app/app.component.spec.ts",
       "source_location": "L12",
-      "community": 8,
+      "community": 9,
       "norm_label": "fixture",
       "id": "app_app_component_spec_fixture"
     },
@@ -3267,7 +3267,7 @@
       "file_type": "code",
       "source_file": "src/app/app.component.spec.ts",
       "source_location": "L26",
-      "community": 8,
+      "community": 9,
       "norm_label": "compiled",
       "id": "app_app_component_spec_compiled"
     },
@@ -5822,9 +5822,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.spec.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_spec",
-      "target": "services_api_service",
-      "confidence_score": 1.0
+      "target": "services_api_service"
     },
     {
       "relation": "imports_from",
@@ -6129,9 +6129,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.spec.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_spec",
-      "target": "services_api_service_apiservice",
-      "confidence_score": 1.0
+      "target": "services_api_service_apiservice"
     },
     {
       "relation": "imports",
@@ -6329,9 +6329,9 @@
       "source_file": "src/app/core/services/api.service.ts",
       "source_location": "L58",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_api_service_apiservice",
-      "target": "services_api_service_apiservice_getcarrierbyuserid",
-      "confidence_score": 1.0
+      "target": "services_api_service_apiservice_getcarrierbyuserid"
     },
     {
       "relation": "method",
@@ -6402,6 +6402,16 @@
       "confidence_score": 1.0,
       "source": "services_api_service_apiservice",
       "target": "services_api_service_apiservice_getrequestsbyentrepreneurid"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/core/services/api.service.ts",
+      "source_location": "L136",
+      "weight": 1.0,
+      "source": "services_api_service_apiservice",
+      "target": "services_api_service_apiservice_payrequest",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -7989,9 +7999,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L8",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component",
-      "target": "payment_form_payment_form_component_payment_method_labels",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_payment_method_labels"
     },
     {
       "relation": "contains",
@@ -8018,20 +8028,10 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L215",
+      "source_location": "L177",
       "weight": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_buildhiredservicepayload",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L184",
-      "weight": 1.0,
-      "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_buildreceiptpayload",
+      "target": "payment_form_payment_form_component_paymentformcomponent_buildpaymentpayload",
       "confidence_score": 1.0
     },
     {
@@ -8040,9 +8040,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L67",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_canpay",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_canpay"
     },
     {
       "relation": "method",
@@ -8060,9 +8060,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L59",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_iscardmethod",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_iscardmethod"
     },
     {
       "relation": "method",
@@ -8070,9 +8070,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L63",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_iswalletmethod",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_iswalletmethod"
     },
     {
       "relation": "method",
@@ -8080,9 +8080,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L76",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_loadrequest",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_loadrequest"
     },
     {
       "relation": "method",
@@ -8100,9 +8100,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L52",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_paymentmethodlabel",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_paymentmethodlabel"
     },
     {
       "relation": "method",
@@ -8120,9 +8120,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L145",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_validatecardform",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_validatecardform"
     },
     {
       "relation": "method",
@@ -8130,9 +8130,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L134",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_validateform",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_validateform"
     },
     {
       "relation": "method",
@@ -8140,9 +8140,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L170",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent",
-      "target": "payment_form_payment_form_component_paymentformcomponent_validatewalletform",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_validatewalletform"
     },
     {
       "relation": "imports",
@@ -8162,20 +8162,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent_ngoninit",
-      "target": "payment_form_payment_form_component_paymentformcomponent_loadrequest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
-      "source_location": "L105",
-      "weight": 1.0,
-      "source": "payment_form_payment_form_component_paymentformcomponent_submitpayment",
-      "target": "payment_form_payment_form_component_paymentformcomponent_buildhiredservicepayload",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_loadrequest"
     },
     {
       "relation": "calls",
@@ -8185,7 +8174,7 @@
       "source_location": "L103",
       "weight": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent_submitpayment",
-      "target": "payment_form_payment_form_component_paymentformcomponent_buildreceiptpayload",
+      "target": "payment_form_payment_form_component_paymentformcomponent_buildpaymentpayload",
       "confidence_score": 1.0
     },
     {
@@ -8195,9 +8184,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L99",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent_submitpayment",
-      "target": "payment_form_payment_form_component_paymentformcomponent_validateform",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_validateform"
     },
     {
       "relation": "calls",
@@ -8206,9 +8195,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L136",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent_validateform",
-      "target": "payment_form_payment_form_component_paymentformcomponent_validatecardform",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_validatecardform"
     },
     {
       "relation": "calls",
@@ -8217,9 +8206,9 @@
       "source_file": "src/app/domains/entrepreneur/components/payment-form/payment-form.component.ts",
       "source_location": "L139",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "payment_form_payment_form_component_paymentformcomponent_validateform",
-      "target": "payment_form_payment_form_component_paymentformcomponent_validatewalletform",
-      "confidence_score": 1.0
+      "target": "payment_form_payment_form_component_paymentformcomponent_validatewalletform"
     },
     {
       "relation": "imports_from",
@@ -9324,5 +9313,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "7d62022a25c4fcbdeeca5d5d1249fc84276f8652"
+  "built_at_commit": "5e214d33fb85f99d324b3f173e7998119326802f"
 }

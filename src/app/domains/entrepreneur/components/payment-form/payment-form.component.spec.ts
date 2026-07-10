@@ -24,14 +24,21 @@ describe("PaymentFormComponent", () => {
   beforeEach(async () => {
     apiService = jasmine.createSpyObj("ApiService", [
       "getRequestById",
+      "payRequest",
       "createReceipt",
       "editRequestById",
       "createHiredService",
     ]);
     apiService.getRequestById.and.returnValue(of(mockRequest));
-    apiService.createReceipt.and.returnValue(of({}));
-    apiService.editRequestById.and.returnValue(of(mockRequest));
-    apiService.createHiredService.and.returnValue(of({}));
+    apiService.payRequest.and.returnValue(
+      of({
+        requestId: 1,
+        receiptId: 5,
+        hiredServiceId: 3,
+        status: "Pagado",
+        paymentMethod: "visa",
+      })
+    );
 
     await TestBed.configureTestingModule({
       imports: [PaymentFormComponent],
@@ -67,10 +74,10 @@ describe("PaymentFormComponent", () => {
     component.requestLoading = false;
     component.submitPayment();
     expect(component.validationMessage).toContain("titular");
-    expect(apiService.createReceipt).not.toHaveBeenCalled();
+    expect(apiService.payRequest).not.toHaveBeenCalled();
   });
 
-  it("should run payment steps sequentially for card method", () => {
+  it("should call atomic pay endpoint for visa and not legacy trio", () => {
     component.request = mockRequest;
     component.requestLoading = false;
     component.holderName = "Juan Perez";
@@ -81,9 +88,19 @@ describe("PaymentFormComponent", () => {
     spyOn(window, "alert");
     component.submitPayment();
 
-    expect(apiService.createReceipt).toHaveBeenCalled();
-    expect(apiService.editRequestById).toHaveBeenCalled();
-    expect(apiService.createHiredService).toHaveBeenCalled();
+    expect(apiService.payRequest).toHaveBeenCalledWith(
+      1,
+      jasmine.objectContaining({
+        holderName: "Juan Perez",
+        cardNumber: "4111111111111111",
+        expiryDate: "2028-06",
+        cvv: "123",
+        paymentMethod: "visa",
+      })
+    );
+    expect(apiService.createReceipt).not.toHaveBeenCalled();
+    expect(apiService.editRequestById).not.toHaveBeenCalled();
+    expect(apiService.createHiredService).not.toHaveBeenCalled();
   });
 
   it("should validate wallet fields for yape", () => {
@@ -94,8 +111,8 @@ describe("PaymentFormComponent", () => {
     expect(component.validationMessage).toContain("celular");
   });
 
-  it("should build wallet receipt without real card data", () => {
-    component.paymentMethod = "plin";
+  it("should call atomic pay endpoint for yape with wallet payload", () => {
+    component.paymentMethod = "yape";
     component.request = mockRequest;
     component.requestLoading = false;
     component.phoneNumber = "987654321";
@@ -104,10 +121,25 @@ describe("PaymentFormComponent", () => {
     spyOn(window, "alert");
     component.submitPayment();
 
-    const receiptArg = apiService.createReceipt.calls.mostRecent().args[0];
-    expect(receiptArg.holderName).toBe("Pago simulado Plin");
-    expect(receiptArg.cardNumber).toBe("WALLET-PLIN");
-    expect(receiptArg.cvv).toBe("NOT_STORED");
+    expect(apiService.payRequest).toHaveBeenCalledWith(
+      1,
+      jasmine.objectContaining({
+        holderName: "Pago simulado Yape",
+        cardNumber: "WALLET-YAPE",
+        cvv: "NOT_STORED",
+        paymentMethod: "yape",
+      })
+    );
+    expect(apiService.createReceipt).not.toHaveBeenCalled();
+    expect(apiService.editRequestById).not.toHaveBeenCalled();
+    expect(apiService.createHiredService).not.toHaveBeenCalled();
+  });
+
+  it("should block pay button while processing", () => {
+    component.request = mockRequest;
+    component.requestLoading = false;
+    component.isProcessing = true;
+    expect(component.canPay).toBeFalse();
   });
 
   it("should show error when request fails to load", () => {

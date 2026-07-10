@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import { finalize, switchMap } from "rxjs";
+import { finalize } from "rxjs";
 import { ApiService } from "../../../../core/services/api.service";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
@@ -91,7 +91,7 @@ export class PaymentFormComponent implements OnInit {
   }
 
   submitPayment(): void {
-    if (!this.canPay) {
+    if (!this.canPay || this.requestId == null) {
       return;
     }
 
@@ -100,19 +100,12 @@ export class PaymentFormComponent implements OnInit {
       return;
     }
 
-    const receipt = this.buildReceiptPayload();
-    const updatedRequest = { ...this.request, status: "Pagado" };
-    const hiredService = this.buildHiredServicePayload();
-
+    const paymentPayload = this.buildPaymentPayload();
     this.isProcessing = true;
 
     this.apiService
-      .createReceipt(receipt)
+      .payRequest(this.requestId, paymentPayload)
       .pipe(
-        switchMap(() =>
-          this.apiService.editRequestById(this.request.id, updatedRequest)
-        ),
-        switchMap(() => this.apiService.createHiredService(hiredService)),
         finalize(() => {
           this.isProcessing = false;
         })
@@ -181,52 +174,32 @@ export class PaymentFormComponent implements OnInit {
     return true;
   }
 
-  private buildReceiptPayload(): Record<string, unknown> {
+  private buildPaymentPayload(): Record<string, unknown> {
     const paymentDate = new Date().toISOString();
 
     if (this.isCardMethod) {
       return {
-        requestId: this.requestId,
         holderName: this.holderName.trim(),
         cardNumber: this.cardNumber.replace(/\D/g, ""),
         expiryDate: this.expiryDate,
         cvv: this.cvv.replace(/\D/g, ""),
         paymentDate,
+        paymentMethod: this.paymentMethod,
       };
     }
 
-    const walletLabel =
-      this.paymentMethod === "yape" ? "Yape" : "Plin";
+    const walletLabel = this.paymentMethod === "yape" ? "Yape" : "Plin";
     const walletPrefix =
       this.paymentMethod === "yape" ? "WALLET-YAPE" : "WALLET-PLIN";
     const now = new Date();
     const expiryDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
     return {
-      requestId: this.requestId,
       holderName: `Pago simulado ${walletLabel}`,
       cardNumber: walletPrefix,
       expiryDate,
       cvv: "NOT_STORED",
       paymentDate,
-    };
-  }
-
-  private buildHiredServicePayload(): Record<string, unknown> {
-    return {
-      requestId: this.requestId,
-      entrepreneurId: this.request.entrepreneurId,
-      entrepreneurName: this.request.entrepreneurName,
-      carrierId: this.request.carrierId,
-      carrierName: this.request.carrierName,
-      packageDescription: this.request.packageDescription,
-      pickupDateTime: this.request.pickupDateTime,
-      carrierData: {
-        vehicleBrand: "",
-        plate: "",
-        driver: "",
-      },
-      status: "Pendiente",
       paymentMethod: this.paymentMethod,
     };
   }
