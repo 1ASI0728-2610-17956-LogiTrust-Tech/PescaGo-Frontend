@@ -1,13 +1,11 @@
 <div class="register-container">
     <div class="form-card">
-        <!-- Ícono de Cámara -->
         <div class="icon-container" (click)="triggerFileInput()">
-            <img [src]="imagePreview || '/assets/image37.png'" alt="Upload Image" class="icon" />
+            <img [src]="imagePreview || '/assets/image37.png'" alt="Vista previa local" class="icon" />
         </div>
         <input type="file" #fileInput accept="image/*" (change)="onFileSelected($event)" hidden />
+        <p class="preview-hint">Vista previa local (no se sube al servidor)</p>
 
-
-        <!-- Formulario -->
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
             <div class="form-row">
                 <mat-form-field appearance="outline" class="input-field full-width">
@@ -28,9 +26,11 @@
                 </mat-form-field>
             </div>
 
+            <p class="form-error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
             <div class="form-row">
                 <button mat-raised-button color="primary" class="register-button" [disabled]="registerForm.invalid">
-                    Registrate
+                    Regístrate
                 </button>
             </div>
         </form>

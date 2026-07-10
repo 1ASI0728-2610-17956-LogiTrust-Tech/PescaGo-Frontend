@@ -23,12 +23,9 @@ export class HomeComponent implements OnInit {
       private authV2Service: AuthV2Service) {}
 
   ngOnInit(): void {
-    this.userId = parseInt(localStorage.getItem('userId') || '0', 10); // Recuperar el id
-    this.carrierId = parseInt(localStorage.getItem('carrierId') || '0', 10); // Recuperar el id
-    this.carrierName = localStorage.getItem('carrierName') ; // Recuperar el id
-    console.log('User ID:', this.userId);
-    console.log('Carrier ID:', this.carrierId);
-    console.log('Carrier Name:', this.carrierName);
+    this.userId = parseInt(localStorage.getItem('userId') || '0', 10);
+    this.carrierId = parseInt(localStorage.getItem('carrierId') || '0', 10);
+    this.carrierName = localStorage.getItem('carrierName');
   }
 
   logout(){

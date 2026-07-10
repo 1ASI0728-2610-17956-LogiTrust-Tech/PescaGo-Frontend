@@ -1,14 +1,15 @@
 import {Component, ElementRef, ViewChild} from '@angular/core';
+import { CommonModule } from '@angular/common';
 import {MatFormField, MatInput, MatLabel} from "@angular/material/input";
 import {MatButton} from "@angular/material/button";
 import {Router} from "@angular/router";
 import { FormBuilder, FormGroup, ReactiveFormsModule ,Validators } from '@angular/forms';
 import {ApiService} from "../../../../core/services/api.service";
-import {UserCreate} from "../../../../shared/models/user.model";
 
 @Component({
   selector: 'app-register-carrier',
   imports: [
+    CommonModule,
     MatFormField,
     MatLabel,
     MatInput,
@@ -21,7 +22,7 @@ import {UserCreate} from "../../../../shared/models/user.model";
 })
 export class RegisterCarrierComponent {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-  imagePreview: string | null = null; // Vista previa de la imagen cargada
+  imagePreview: string | null = null;
 
   registerForm: FormGroup;
   errorMessage: string | null = null;
@@ -39,12 +40,10 @@ export class RegisterCarrierComponent {
     });
   }
 
-  // Disparar el input de archivo
   triggerFileInput(): void {
-    this.fileInput.nativeElement.click(); // Accede directamente al elemento input
+    this.fileInput.nativeElement.click();
   }
 
-  // Manejar la selección de archivo
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
@@ -52,33 +51,30 @@ export class RegisterCarrierComponent {
       const reader = new FileReader();
 
       reader.onload = () => {
-        this.imagePreview = reader.result as string; // Guardar la vista previa
-        localStorage.setItem('cachedImage', this.imagePreview); // Guardar en caché
+        this.imagePreview = reader.result as string;
+        localStorage.setItem('cachedImage', this.imagePreview);
       };
 
-      reader.readAsDataURL(file); // Leer el archivo como Data URL
+      reader.readAsDataURL(file);
     }
   }
 
-
   onSubmit(): void {
     if (this.registerForm.valid) {
+      this.errorMessage = null;
       const { name, email, password, description } = this.registerForm.value;
 
-      const UserCreate= { username: email, email, password, role: 'carrier' }; // Crear el objeto User
+      const UserCreate = { username: email, email, password, role: 'carrier' };
       const carrier = { name, description };
 
       this.apiService.registerCarrier(UserCreate, carrier).subscribe({
         next: () => {
-          console.log('Registro exitoso');
           this.router.navigate(['/sign-in']);
         },
-        error: (err) => {
-          console.error('Error al registrar', err);
-          this.errorMessage = 'Ocurrió un error. Inténtalo de nuevo.';
+        error: () => {
+          this.errorMessage = 'No se pudo completar el registro. Inténtalo de nuevo.';
         }
       });
     }
   }
-
 }

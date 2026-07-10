@@ -18,8 +18,8 @@ export class PacketDetailsComponent {
 
   constructor(
       public dialogRef: MatDialogRef<PacketDetailsComponent>,
-      @Inject(MAT_DIALOG_DATA) public data: any // Recibe datos opcionales
-  ) {console.log('Datos recibidos en PacketDetailsComponent:', this.data.request); // Verificar los datos
+      @Inject(MAT_DIALOG_DATA) public data: any
+  ) {
   }
 
   // Método para cerrar el diálogo

@@ -78,8 +78,12 @@
     </div>
   </div>
 
+  <p class="form-error" *ngIf="formError">{{ formError }}</p>
+
   <div class="button-container">
-    <button class="submit-button" (click)="submitRequest()">Enviar</button>
+    <button class="submit-button" (click)="submitRequest()" [disabled]="isSubmitting">
+      {{ isSubmitting ? 'Enviando...' : 'Enviar' }}
+    </button>
     <button class="cancel-button" [routerLink]="['/entrepreneur/home']">
       Cancelar
     </button>

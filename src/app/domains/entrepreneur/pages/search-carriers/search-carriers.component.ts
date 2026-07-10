@@ -19,39 +19,37 @@ export class SearchCarriersComponent implements OnInit {
       name: "Transportes Chamitos",
       description: "Descripción de la empresa",
       districts: ["Distrito 1", "Distrito 2", "Distrito 3"],
-      selected: false, // Propiedad para el checkbox
+      selected: false,
     }
   ];
 
-  filterText: string = ""; // Propiedad para almacenar el texto del filtro
-  filteredCarriers: any[] = []; // Lista filtrada de empresas
-
+  filterText: string = "";
+  filteredCarriers: any[] = [];
   entrepreneurId: number | null = null;
+  loadError = "";
 
   constructor(private router: Router,private apiService: ApiService) {}
 
   ngOnInit(): void {
-    this.filteredCarriers = [...this.carriersData]; // Inicializamos con todas las empresas
+    this.filteredCarriers = [...this.carriersData];
 
-    this.entrepreneurId = parseInt(localStorage.getItem('carrierId') || '0', 10); // Recuperar el id
-    console.log('Entrepreneur ID:', this.entrepreneurId);
+    this.entrepreneurId = parseInt(localStorage.getItem('entrepreneurId') || '0', 10);
 
-    // Cargar carriers procesados desde el servicio
     this.apiService.getProcessedCarriers().subscribe({
       next: (carriers) => {
         this.carriersData = carriers;
-        this.filteredCarriers = [...this.carriersData]; // Inicializar lista filtrada
+        this.filteredCarriers = [...this.carriersData];
+        this.loadError = "";
       },
-      error: (err) => {
-        console.error("Error al cargar carriers:", err);
+      error: () => {
+        this.loadError = "No se pudieron cargar las empresas de transporte.";
       },
     });
   }
 
-  // Metodo para manejar el filtrado
   filterCarriers(): void {
     if (!this.filterText) {
-      this.filteredCarriers = [...this.carriersData]; // Si el filtro está vacío, mostramos todas
+      this.filteredCarriers = [...this.carriersData];
     } else {
       this.filteredCarriers = this.carriersData.filter((carrier) =>
         carrier.name.toLowerCase().includes(this.filterText.toLowerCase())
@@ -59,18 +57,16 @@ export class SearchCarriersComponent implements OnInit {
     }
   }
 
-  // Método para manejar el botón "Enviar Solicitud"
   submitRequest(): void {
     const selectedCarriers = this.carriersData.filter(
       (carrier) => carrier.selected
     );
     if (selectedCarriers.length === 0) {
       alert(
-        "Por favor, selecciona al menos una empresa antes de enviar la solicitud."
+        "Por favor, selecciona al menos una empresa de transporte antes de enviar la solicitud."
       );
       return;
     }
-    // Redirección a create-request con los IDs de las empresas seleccionadas
     const selectedIds = selectedCarriers.map((carrier) => carrier.id);
     this.router.navigate(["/entrepreneur/create-request"], {
       queryParams: { carrierIds: selectedIds.join(",") },

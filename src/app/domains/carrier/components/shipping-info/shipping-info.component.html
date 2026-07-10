@@ -6,59 +6,61 @@
 
     <div class="details-section">
         <div class="form-row">
-
             <div class="info-box full-width">
-                <!-- Ícono de Cámara -->
                 <div class="icon-container-header">
-                    <h1>Foto del vehiculo</h1>
+                    <h1>Foto del vehículo</h1>
+                    <p class="preview-hint">Vista previa local (no se sube al servidor)</p>
                 </div>
                 <div class="icon-container" (click)="triggerFileInput1()">
-                    <img [src]="imagePreview1 || '/assets/image37.png'" alt="Upload Image" class="icon" />
+                    <img [src]="imagePreview1 || '/assets/image37.png'" alt="Vista previa local del vehículo" class="icon" />
                     <input type="file" #fileInput1 accept="image/*" (change)="onFileSelected1($event)" hidden />
                 </div>
             </div>
 
             <div class="info-box full-width">
                 <mat-form-field appearance="outline">
-                    <mat-label>Tipo de Vehículo</mat-label>
-                    <input matInput type="text" [(ngModel)]="service.carrierData.vehicleBrand"/>
+                    <mat-label>Marca del vehículo</mat-label>
+                    <input matInput type="text" [(ngModel)]="service.carrierData.vehicleBrand" [disabled]="isSubmitting"/>
                     <mat-icon matIconSuffix>directions_car</mat-icon>
                 </mat-form-field>
             </div>
 
             <div class="info-box full-width">
                 <mat-form-field appearance="outline">
-                    <mat-label>Placa de vehículo</mat-label>
-                    <input matInput type="text" [(ngModel)]="service.carrierData.plate"/>
+                    <mat-label>Placa del vehículo</mat-label>
+                    <input matInput type="text" [(ngModel)]="service.carrierData.plate" [disabled]="isSubmitting"/>
                     <mat-icon matIconSuffix>123</mat-icon>
                 </mat-form-field>
             </div>
         </div>
 
         <div class="form-row">
-
             <div class="info-box full-width">
-                <!-- Ícono de Cámara -->
                 <div class="icon-container-header">
                     <h1>Foto del Conductor</h1>
+                    <p class="preview-hint">Vista previa local (no se sube al servidor)</p>
                 </div>
                 <div class="icon-container" (click)="triggerFileInput2()">
-                    <img [src]="imagePreview2 || '/assets/image37.png'" alt="Upload Image" class="icon" />
+                    <img [src]="imagePreview2 || '/assets/image37.png'" alt="Vista previa local del conductor" class="icon" />
                     <input type="file" #fileInput2 accept="image/*" (change)="onFileSelected2($event)" hidden />
                 </div>
             </div>
             <div class="info-box full-width">
                 <mat-form-field appearance="outline">
                     <mat-label>Nombre del Conductor</mat-label>
-                    <input matInput type="text" [(ngModel)]="service.carrierData.driver"/>
+                    <input matInput type="text" [(ngModel)]="service.carrierData.driver" [disabled]="isSubmitting"/>
                     <mat-icon matIconSuffix>person</mat-icon>
                 </mat-form-field>
             </div>
         </div>
+
+        <p class="form-error" *ngIf="errorMessage">{{ errorMessage }}</p>
     </div>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-    <button mat-button color="primary" (click)="closeDialog()">Salir</button>
-    <button mat-button color="primary" (click)="sendShippingInfo()">Enviar</button>
+    <button mat-button type="button" (click)="closeDialog()" [disabled]="isSubmitting">Cancelar</button>
+    <button mat-button color="primary" type="button" (click)="sendShippingInfo()" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Confirmando...' : 'Confirmar envío' }}
+    </button>
 </mat-dialog-actions>

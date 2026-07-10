@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import {NgOptimizedImage} from "@angular/common";
+import { CommonModule, NgOptimizedImage } from "@angular/common";
 import {MatFormField, MatInput, MatLabel, MatSuffix} from "@angular/material/input";
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-sign-in',
   imports: [
+    CommonModule,
     NgOptimizedImage,
     MatFormField,
     MatButton,
@@ -42,10 +43,10 @@ export class SignInComponent {
 
   onSubmit(): void {
     if (this.loginForm.valid) {
+      this.errorMessage = null;
       const { email, password } = this.loginForm.value;
       this.apiService.authenticateUser(email, password).subscribe({
         next: (user) => {
-          console.log(user);
             if (user.role === 'carrier') {
               this.apiService.getCarrierByUserId(user.id).subscribe({
                 next: (carrier) => {
@@ -56,15 +57,12 @@ export class SignInComponent {
                   this.router.navigate(['/carrier/home']);
                 },
                 error: () => {
-                  this.errorMessage = 'No se encontró el perfil de carrier asociado a este usuario.';
+                  this.errorMessage = 'No se encontró el perfil de transportista asociado a este usuario.';
                 }
               });
 
             } else if (user.role === 'entrepreneur') {
-              // Obtener el id del entrepreneur
-              /*console.log('User ID:', user.id);*/
               this.apiService.getEntrepreneurById(user.id).subscribe({
-
                 next: (entrepreneur) => {
                   localStorage.setItem('userId', String(user.id));
                   localStorage.setItem('entrepreneurId', String(entrepreneur.id));
@@ -73,15 +71,16 @@ export class SignInComponent {
 
                   this.router.navigate(['/entrepreneur/home']);
                 },
-                error: (err) => {
-                  console.error('Error al obtener entrepreneur', err);
+                error: () => {
+                  this.errorMessage = 'No se encontró el perfil de empresario asociado a este usuario.';
                 }
               });
+            } else {
+              this.errorMessage = 'Rol de usuario no reconocido.';
             }
         },
-        error: (err) => {
-          console.error('Error al autenticar', err);
-          this.errorMessage = 'Ocurrió un error. Inténtalo de nuevo.';
+        error: () => {
+          this.errorMessage = 'No se pudo iniciar sesión. Verifica tus credenciales e inténtalo de nuevo.';
         }
       });
     }
