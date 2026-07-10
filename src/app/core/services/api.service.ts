@@ -133,6 +133,10 @@ export class ApiService {
         return this.http.post(`${this.apiUrl}/receipts`, receipt);
     }
 
+    payRequest(requestId: number, payment: any): Observable<any> {
+        return this.http.post(`${this.apiUrl}/requests/${requestId}/pay`, payment);
+    }
+
     // HiredServices
 
     createHiredService(hiredService: any): Observable<any> {

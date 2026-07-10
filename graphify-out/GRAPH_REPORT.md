@@ -1,16 +1,16 @@
 # Graph Report - PescaGo-Frontend  (2026-07-10)
 
 ## Corpus Check
-- 72 files · ~83,186 words
+- 72 files · ~83,206 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 335 nodes · 568 edges · 24 communities (9 shown, 15 thin omitted)
+- 335 nodes · 567 edges · 23 communities (10 shown, 13 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7d62022a`
+- Built from commit: `5e214d33`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,7 +33,6 @@
 - [[_COMMUNITY_Community 15|Community 15]]
 - [[_COMMUNITY_Community 16|Community 16]]
 - [[_COMMUNITY_Community 17|Community 17]]
-- [[_COMMUNITY_Community 18|Community 18]]
 - [[_COMMUNITY_Community 19|Community 19]]
 - [[_COMMUNITY_Community 20|Community 20]]
 - [[_COMMUNITY_Community 21|Community 21]]
@@ -41,10 +40,10 @@
 - [[_COMMUNITY_Community 23|Community 23]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `ApiService` - 49 edges
+1. `ApiService` - 50 edges
 2. `AuthV2Service` - 25 edges
 3. `FleetComponent` - 21 edges
-4. `PaymentFormComponent` - 16 edges
+4. `PaymentFormComponent` - 15 edges
 5. `VehicleResource` - 15 edges
 6. `ShippingInfoComponent` - 12 edges
 7. `FleetV2Service` - 11 edges
@@ -67,7 +66,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (24 total, 15 thin omitted)
+## Communities (23 total, 13 thin omitted)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.13
@@ -86,8 +85,12 @@ Cohesion: 0.27
 Nodes (3): User, UserCreate, PAYMENT_METHOD_LABELS
 
 ### Community 8 - "Community 8"
-Cohesion: 0.11
-Nodes (10): AppComponent, compiled, fixture, appConfig, routes, RouterHostComponent, authV2Guard(), carrierRoleGuard() (+2 more)
+Cohesion: 0.09
+Nodes (8): routes, RouterHostComponent, authV2Guard(), carrierRoleGuard(), CreateRequestComponent, HiredServicesComponent, SearchCarriersComponent, SignUpComponent
+
+### Community 9 - "Community 9"
+Cohesion: 0.36
+Nodes (4): AppComponent, compiled, fixture, appConfig
 
 ### Community 12 - "Community 12"
 Cohesion: 0.08
@@ -108,13 +111,13 @@ Nodes (4): 1. Instalación de dependencias, 2. Ejecución, 3. Solución de probl
 ## Knowledge Gaps
 - **72 isolated node(s):** `$schema`, `version`, `newProjectRoot`, `projectType`, `schematics` (+67 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ApiService` connect `Community 0` to `Community 2`, `Community 3`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 11`, `Community 18`, `Community 20`, `Community 21`, `Community 22`, `Community 23`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+- **Why does `ApiService` connect `Community 0` to `Community 2`, `Community 3`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 10`, `Community 11`, `Community 20`, `Community 21`, `Community 22`, `Community 23`?**
+  _High betweenness centrality (0.141) - this node is a cross-community bridge._
 - **Why does `FleetComponent` connect `Community 1` to `Community 8`?**
   _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Why does `AuthV2Service` connect `Community 4` to `Community 8`, `Community 22`?**
@@ -122,8 +125,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `$schema`, `version`, `newProjectRoot` to the rest of the system?**
   _72 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.13229018492176386 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12380952380952381 - nodes in this community are weakly interconnected._
