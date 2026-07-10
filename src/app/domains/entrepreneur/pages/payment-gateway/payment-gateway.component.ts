@@ -36,7 +36,6 @@ export class PaymentGatewayComponent implements OnInit {
 
   selectMethod(method: string): void {
     this.paymentMethod = method;
-    console.log('Método de pago seleccionado:', this.paymentMethod); // Verificar el valor
     this.showPaymentModal = true;
   }
 

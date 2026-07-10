@@ -1,8 +1,16 @@
-import {Component, Input, Output, EventEmitter, OnInit} from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import {ApiService} from "../../../../core/services/api.service";
+import { finalize, switchMap } from "rxjs";
+import { ApiService } from "../../../../core/services/api.service";
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  visa: "Visa",
+  mastercard: "MasterCard",
+  yape: "Yape",
+  plin: "Plin",
+};
 
 @Component({
   selector: "app-payment-form",
@@ -15,108 +23,211 @@ export class PaymentFormComponent implements OnInit {
   @Input() requestId: number | null = null;
   @Input() paymentMethod: string | null = null;
   @Output() closeModal = new EventEmitter<void>();
-  // Receipt Model
-  holderName: string = "";
-  cardNumber: string = "";
-  expiryDate: string = "";
-  cvv: string = "";
-  // request
-  request:any;
 
+  holderName = "";
+  cardNumber = "";
+  expiryDate = "";
+  cvv = "";
 
-  constructor(private router: Router,private apiService: ApiService) {
-  }
+  phoneNumber = "";
+  operationCode = "";
+
+  request: any = null;
+  requestLoading = false;
+  requestLoadError = "";
+  isProcessing = false;
+  validationMessage = "";
+
+  constructor(
+    private router: Router,
+    private apiService: ApiService
+  ) {}
 
   ngOnInit(): void {
-    console.log('Método de pago recibido:', this.paymentMethod); // Verificar el valor recibido
-
     if (this.requestId != null) {
-      console.log('requestId:', this.requestId); // Verificar el valor recibido
-      this.apiService.getRequestById(this.requestId).subscribe({
-        next: (request) => {
-          this.request = request;
-          console.log('Request:', this.request); // Mover aquí para garantizar que el valor esté disponible
-        },
-        error: (err) => {
-          console.error("Error al cargar el request:", err);
-        },
-      });
+      this.loadRequest();
     }
   }
-  submitPayment(): void {
-    if (this.holderName && this.cardNumber && this.expiryDate && this.cvv) {
-      const receipt = {
-        requestId: this.requestId,
-        holderName: this.holderName,
-        cardNumber: this.cardNumber,
-        expiryDate: this.expiryDate,
-        cvv: this.cvv,
-        paymentDate: new Date().toISOString(),
-      };
 
-      // Llamar al servicio para guardar el recibo
-      this.apiService.createReceipt(receipt).subscribe({
+  get paymentMethodLabel(): string {
+    if (!this.paymentMethod) {
+      return "";
+    }
+    return PAYMENT_METHOD_LABELS[this.paymentMethod] ?? this.paymentMethod;
+  }
+
+  get isCardMethod(): boolean {
+    return this.paymentMethod === "visa" || this.paymentMethod === "mastercard";
+  }
+
+  get isWalletMethod(): boolean {
+    return this.paymentMethod === "yape" || this.paymentMethod === "plin";
+  }
+
+  get canPay(): boolean {
+    return (
+      !this.requestLoading &&
+      !this.requestLoadError &&
+      this.request != null &&
+      !this.isProcessing
+    );
+  }
+
+  private loadRequest(): void {
+    this.requestLoading = true;
+    this.requestLoadError = "";
+
+    this.apiService.getRequestById(this.requestId!).subscribe({
+      next: (request) => {
+        this.request = request;
+        this.requestLoading = false;
+      },
+      error: () => {
+        this.requestLoadError =
+          "No se pudo cargar la solicitud. Intente cerrar y volver a abrir el formulario.";
+        this.requestLoading = false;
+      },
+    });
+  }
+
+  submitPayment(): void {
+    if (!this.canPay) {
+      return;
+    }
+
+    this.validationMessage = "";
+    if (!this.validateForm()) {
+      return;
+    }
+
+    const receipt = this.buildReceiptPayload();
+    const updatedRequest = { ...this.request, status: "Pagado" };
+    const hiredService = this.buildHiredServicePayload();
+
+    this.isProcessing = true;
+
+    this.apiService
+      .createReceipt(receipt)
+      .pipe(
+        switchMap(() =>
+          this.apiService.editRequestById(this.request.id, updatedRequest)
+        ),
+        switchMap(() => this.apiService.createHiredService(hiredService)),
+        finalize(() => {
+          this.isProcessing = false;
+        })
+      )
+      .subscribe({
         next: () => {
-          console.log("Recibo guardado:", receipt);
-          alert("Pago realizado con éxito.");
+          alert("Pago registrado correctamente. Su servicio quedó pendiente de confirmación.");
           this.closeModal.emit();
           this.router.navigate(["/entrepreneur/request-status"]);
         },
-        error: (err) => {
-          console.error("Error al guardar el recibo:", err);
-          alert("Ocurrió un error al procesar el pago.");
+        error: () => {
+          alert(
+            "No se pudo completar el pago. Verifique su conexión e intente nuevamente."
+          );
         },
       });
+  }
 
-      // Actualizar el objeto request
-      this.request.status = "Pagado";
+  private validateForm(): boolean {
+    if (this.isCardMethod) {
+      return this.validateCardForm();
+    }
+    if (this.isWalletMethod) {
+      return this.validateWalletForm();
+    }
+    this.validationMessage = "Método de pago no reconocido.";
+    return false;
+  }
 
-      // Enviar la solicitud actualizada
-      this.apiService.editRequestById(this.request.id, this.request).subscribe({
-        next: (response) => {
-          console.log('Request actualizado:', response);
-        },
-        error: (err) => {
-          console.error('Error al actualizar el request:', err);
-        }
-      });
+  private validateCardForm(): boolean {
+    const name = this.holderName.trim();
+    const digitsOnly = this.cardNumber.replace(/\D/g, "");
+    const cvvDigits = this.cvv.replace(/\D/g, "");
 
-      const hiredService={
+    if (!name) {
+      this.validationMessage = "Ingrese el nombre del titular.";
+      return false;
+    }
+    if (digitsOnly.length < 13 || digitsOnly.length > 19) {
+      this.validationMessage =
+        "El número de tarjeta debe tener entre 13 y 19 dígitos.";
+      return false;
+    }
+    if (!this.expiryDate) {
+      this.validationMessage = "Seleccione la fecha de vencimiento.";
+      return false;
+    }
+    if (cvvDigits.length < 3 || cvvDigits.length > 4) {
+      this.validationMessage = "El CVV debe tener 3 o 4 dígitos.";
+      return false;
+    }
+    return true;
+  }
+
+  private validateWalletForm(): boolean {
+    const phoneDigits = this.phoneNumber.replace(/\D/g, "");
+
+    if (phoneDigits.length !== 9) {
+      this.validationMessage = "El número de celular debe tener 9 dígitos.";
+      return false;
+    }
+    if (!this.operationCode.trim()) {
+      this.validationMessage = "Ingrese el código de operación.";
+      return false;
+    }
+    return true;
+  }
+
+  private buildReceiptPayload(): Record<string, unknown> {
+    const paymentDate = new Date().toISOString();
+
+    if (this.isCardMethod) {
+      return {
         requestId: this.requestId,
-        entrepreneurId: this.request.entrepreneurId,
-        entrepreneurName: this.request.entrepreneurName,
-        carrierId: this.request.carrierId,
-        carrierName: this.request.carrierName,
-        packageDescription: this.request.packageDescription,
-        pickupDateTime: this.request.pickupDateTime,
-        carrierData: {
-          vehicleBrand: "",
-          plate: "",
-          driver: ""
-        },
-        status: "Pendiente",
-        paymentMethod: this.paymentMethod,
-      }
-
-      // Llamar al servicio para guardar el hiredService
-
-        this.apiService.createHiredService(hiredService).subscribe({
-            next: () => {
-            console.log("HiredService guardado:", hiredService);
-            alert("Servicio Pagado con éxito.");
-            },
-            error: (err) => {
-            console.error("Error al guardar el hiredService:", err);
-            alert("Ocurrió un error al procesar el pago.");
-            },
-        });
-
-
-    } else {
-      alert("Por favor, complete todos los campos.");
+        holderName: this.holderName.trim(),
+        cardNumber: this.cardNumber.replace(/\D/g, ""),
+        expiryDate: this.expiryDate,
+        cvv: this.cvv.replace(/\D/g, ""),
+        paymentDate,
+      };
     }
 
+    const walletLabel =
+      this.paymentMethod === "yape" ? "Yape" : "Plin";
+    const walletPrefix =
+      this.paymentMethod === "yape" ? "WALLET-YAPE" : "WALLET-PLIN";
+    const now = new Date();
+    const expiryDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
+    return {
+      requestId: this.requestId,
+      holderName: `Pago simulado ${walletLabel}`,
+      cardNumber: walletPrefix,
+      expiryDate,
+      cvv: "NOT_STORED",
+      paymentDate,
+    };
+  }
 
+  private buildHiredServicePayload(): Record<string, unknown> {
+    return {
+      requestId: this.requestId,
+      entrepreneurId: this.request.entrepreneurId,
+      entrepreneurName: this.request.entrepreneurName,
+      carrierId: this.request.carrierId,
+      carrierName: this.request.carrierName,
+      packageDescription: this.request.packageDescription,
+      pickupDateTime: this.request.pickupDateTime,
+      carrierData: {
+        vehicleBrand: "",
+        plate: "",
+        driver: "",
+      },
+      status: "Pendiente",
+      paymentMethod: this.paymentMethod,
+    };
   }
 }

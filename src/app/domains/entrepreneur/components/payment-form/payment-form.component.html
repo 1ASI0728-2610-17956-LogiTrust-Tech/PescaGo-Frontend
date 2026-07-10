@@ -1,39 +1,122 @@
 <div class="payment-form">
-  <h3>Detalles de Pago con {{paymentMethod}}</h3>
-  <div>
-    <label for="holderName">Nombre del Titular:</label>
-    <input
-      type="text"
-      id="holderName"
-      [(ngModel)]="holderName"
-      placeholder="Nombre como aparece en la tarjeta"
-    />
-  </div>
-  <div>
-    <label for="cardNumber">Número de Tarjeta:</label>
-    <input
-      type="text"
-      id="cardNumber"
-      [(ngModel)]="cardNumber"
-      placeholder="XXXX XXXX XXXX XXXX"
-    />
-  </div>
-  <div>
-    <label for="expiryDate">Fecha de Vencimiento:</label>
-    <input type="month" id="expiryDate" [(ngModel)]="expiryDate" />
-  </div>
-  <div>
-    <label for="cvv">CVV:</label>
-    <input
-      type="text"
-      id="cvv"
-      [(ngModel)]="cvv"
-      maxlength="4"
-      placeholder="XXX"
-    />
-  </div>
+  <h3>Pago con {{ paymentMethodLabel }}</h3>
+
+  <section class="payment-summary" *ngIf="requestLoading">
+    <p class="summary-loading">Cargando datos de la solicitud...</p>
+  </section>
+
+  <section class="payment-summary error" *ngIf="requestLoadError">
+    <p>{{ requestLoadError }}</p>
+  </section>
+
+  <section class="payment-summary" *ngIf="request && !requestLoading">
+    <h4>Resumen</h4>
+    <dl>
+      <dt>Paquete</dt>
+      <dd>{{ request.packageDescription }}</dd>
+      <dt>Transportista</dt>
+      <dd>{{ request.carrierName }}</dd>
+      <dt>Precio cotizado</dt>
+      <dd>S/. {{ request.price }}</dd>
+      <dt>Método</dt>
+      <dd>{{ paymentMethodLabel }}</dd>
+    </dl>
+  </section>
+
+  <ng-container *ngIf="request && !requestLoading && isCardMethod">
+    <div>
+      <label for="holderName">Nombre del titular</label>
+      <input
+        type="text"
+        id="holderName"
+        [(ngModel)]="holderName"
+        placeholder="Nombre como aparece en la tarjeta"
+        [disabled]="isProcessing"
+      />
+    </div>
+    <div>
+      <label for="cardNumber">Número de tarjeta</label>
+      <input
+        type="text"
+        id="cardNumber"
+        [(ngModel)]="cardNumber"
+        inputmode="numeric"
+        maxlength="19"
+        placeholder="XXXX XXXX XXXX XXXX"
+        [disabled]="isProcessing"
+      />
+    </div>
+    <div>
+      <label for="expiryDate">Fecha de vencimiento</label>
+      <input
+        type="month"
+        id="expiryDate"
+        [(ngModel)]="expiryDate"
+        [disabled]="isProcessing"
+      />
+    </div>
+    <div>
+      <label for="cvv">CVV</label>
+      <input
+        type="text"
+        id="cvv"
+        [(ngModel)]="cvv"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="XXX"
+        [disabled]="isProcessing"
+      />
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="request && !requestLoading && isWalletMethod">
+    <p class="wallet-hint">
+      Pago simulado. No se almacenan datos reales de tarjeta.
+    </p>
+    <div>
+      <label for="phoneNumber">Número de celular</label>
+      <input
+        type="text"
+        id="phoneNumber"
+        [(ngModel)]="phoneNumber"
+        inputmode="numeric"
+        maxlength="9"
+        placeholder="9 dígitos"
+        [disabled]="isProcessing"
+      />
+    </div>
+    <div>
+      <label for="operationCode">Código de operación</label>
+      <input
+        type="text"
+        id="operationCode"
+        [(ngModel)]="operationCode"
+        placeholder="Código de la operación"
+        [disabled]="isProcessing"
+      />
+    </div>
+  </ng-container>
+
+  <p class="validation-message" *ngIf="validationMessage">
+    {{ validationMessage }}
+  </p>
+
   <div class="button-container">
-    <button class="pay-button" (click)="submitPayment()">PAGAR</button>
-    <button class="close-button" (click)="closeModal.emit()">Cerrar</button>
+    <button
+      class="pay-button"
+      type="button"
+      (click)="submitPayment()"
+      [disabled]="!canPay"
+    >
+      {{ isProcessing ? "PROCESANDO..." : "PAGAR" }}
+    </button>
+    <button
+      class="close-button"
+      type="button"
+      (click)="closeModal.emit()"
+      [disabled]="isProcessing"
+    >
+      Cerrar
+    </button>
   </div>
 </div>
