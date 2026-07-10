@@ -1,5 +1,4 @@
 <div class="request-status-container">
-  <!-- Header -->
   <div class="header">
     <div class="header-left">
       <img
@@ -7,21 +6,28 @@
         alt="Solicitudes"
         class="header-icon-left"
       />
-      <h1>Servicio Confirmado</h1>
+      <h1>Servicios Confirmados</h1>
     </div>
     <div class="header-right">
       <a [routerLink]="['/carrier/home']">
         <img
           src="assets/images/home-icon.png"
-          alt="Home"
+          alt="Inicio"
           class="header-icon-right"
         />
       </a>
     </div>
   </div>
 
-    <!-- Table -->
-    <table class="status-table">
+    <p class="empty-state" *ngIf="loadError">{{ loadError }}</p>
+    <p class="empty-state" *ngIf="!loadError && hiredServices.length === 0">
+        No hay servicios pendientes.
+    </p>
+    <p class="empty-state" *ngIf="!loadError && hiredServices.length > 0 && confirmedServices.length === 0 && pendingServices.length > 0">
+        Hay servicios pendientes de confirmación. Completa la información de envío.
+    </p>
+
+    <table class="status-table" *ngIf="hiredServices.length > 0">
         <thead>
         <tr>
             <th>Nombre del Empresario Pesquero</th>
@@ -30,7 +36,7 @@
             <th>Fecha y Hora de Recojo</th>
             <th>Detalles del Paquete</th>
             <th>Tipo de Pago</th>
-            <th>Información de envio</th>
+            <th>Información de envío</th>
         </tr>
         </thead>
         <tbody>
@@ -43,7 +49,7 @@
                 <img
                         src="assets/images/image22.png"
                         class="pay-package"
-                        alt="Detalles del Paquete"
+                        alt="Detalles del paquete"
                         (click)="openPacketDetails(getRequestForHiredService(service))"
                 >
             </td>
@@ -65,10 +71,9 @@
         </tbody>
     </table>
 
-  <!-- Cancel Button -->
   <div class="button-container">
     <button class="cancel-button" [routerLink]="['/carrier/home']">
-      Cancelar
+      Volver
     </button>
   </div>
 </div>

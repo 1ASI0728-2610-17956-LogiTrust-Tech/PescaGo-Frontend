@@ -109,3 +109,18 @@ form {
     }
 }
 
+
+.form-error {
+  color: #c62828;
+  font-size: 14px;
+  margin: 8px 0 12px;
+  text-align: center;
+  width: 100%;
+}
+
+.preview-hint {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  margin: 0 0 12px;
+}

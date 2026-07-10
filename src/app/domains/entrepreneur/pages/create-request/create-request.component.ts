@@ -2,7 +2,8 @@ import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute, RouterLink, Router } from "@angular/router";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import {ApiService} from "../../../../core/services/api.service";
+import { forkJoin } from "rxjs";
+import { ApiService } from "../../../../core/services/api.service";
 
 @Component({
   selector: "app-create-request",
@@ -15,8 +16,8 @@ export class CreateRequestComponent implements OnInit {
   selectedCarriers: any[] = [];
   packageDescription: string = "";
   quantity: number = 0;
-  weight: number = 0; // Este campo se reemplaza por weightTotal
-  deliveryDate: string = ""; // Este campo se reemplaza por pickupDateTime
+  weight: number = 0;
+  deliveryDate: string = "";
   weightTotal: number = 0;
   length: number = 0;
   width: number = 0;
@@ -24,6 +25,8 @@ export class CreateRequestComponent implements OnInit {
   pickupLocation: string = "";
   deliveryLocation: string = "";
   pickupDateTime: string = "";
+  isSubmitting = false;
+  formError = "";
 
   userId: number | null = null;
   entrepreneurId: number | null = null;
@@ -39,26 +42,19 @@ export class CreateRequestComponent implements OnInit {
     this.entrepreneurId = parseInt(localStorage.getItem('entrepreneurId') || '0', 10);
     this.entrepreneurName = localStorage.getItem('entrepreneurName');
 
-    console.log('User ID:', this.userId);
-    console.log('Entrepreneur ID:', this.entrepreneurId);
-    console.log('Entrepreneur Name:', this.entrepreneurName);
-
     this.route.queryParams.subscribe((params) => {
       const carrierIds = params['carrierIds']
           ? params['carrierIds'].split(',').map((id: string) => parseInt(id, 10))
           : [];
 
-      console.log('Carrier IDs:', carrierIds);
-
       if (carrierIds.length > 0) {
         carrierIds.forEach((id: number) => {
           this.apiService.getCarrierById(id).subscribe({
             next: (carrier) => {
-              console.log('Carrier obtenido:', carrier);
               this.selectedCarriers.push(carrier);
             },
-            error: (err) => {
-              console.error(`Error al cargar el carrier con ID ${id}:`, err);
+            error: () => {
+              this.formError = `No se pudo cargar la empresa de transporte con ID ${id}.`;
             },
           });
         });
@@ -67,6 +63,8 @@ export class CreateRequestComponent implements OnInit {
   }
 
   submitRequest(): void {
+    this.formError = "";
+
     if (
         !this.packageDescription ||
         this.quantity <= 0 ||
@@ -78,12 +76,12 @@ export class CreateRequestComponent implements OnInit {
         this.width <= 0 ||
         this.height <= 0
     ) {
-      alert("Por favor, completa todos los campos correctamente.");
+      this.formError = "Por favor, completa todos los campos correctamente.";
       return;
     }
 
     if (this.selectedCarriers.length === 0) {
-      alert("Por favor, selecciona al menos un carrier.");
+      this.formError = "Por favor, selecciona al menos una empresa de transporte.";
       return;
     }
 
@@ -103,23 +101,24 @@ export class CreateRequestComponent implements OnInit {
       pickupLocation: this.pickupLocation,
       deliveryLocation: this.deliveryLocation,
       pickupDateTime: this.pickupDateTime,
-      price: 0, // Este campo se puede calcular o dejar en 0 por ahora
-      status: "Pendiente", // Estado inicial de la solicitud
+      price: 0,
+      status: "Pendiente",
     }));
 
-    // Enviar cada solicitud al API
-    requests.forEach((request) => {
-      this.apiService.createRequest(request).subscribe({
-        next: () => {
-          console.log("Solicitud creada para el carrier:", request.carrierName);
-        },
-        error: (err) => {
-          console.error("Error al guardar la solicitud:", err);
-        },
-      });
-    });
+    this.isSubmitting = true;
 
-    alert("Solicitudes enviadas con éxito. Redirigiendo a Estado de Solicitudes.");
-    this.router.navigate(["/entrepreneur/request-status"]);
+    forkJoin(
+      requests.map((request) => this.apiService.createRequest(request))
+    ).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        alert("Solicitudes enviadas con éxito. Redirigiendo a Estado de Solicitudes.");
+        this.router.navigate(["/entrepreneur/request-status"]);
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.formError = "No se pudieron enviar las solicitudes. Inténtalo de nuevo.";
+      },
+    });
   }
 }

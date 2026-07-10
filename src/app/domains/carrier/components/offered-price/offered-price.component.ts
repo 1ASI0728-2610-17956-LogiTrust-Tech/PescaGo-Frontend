@@ -1,4 +1,5 @@
 import {Component, Inject} from '@angular/core';
+import { CommonModule } from '@angular/common';
 import {MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef} from "@angular/material/dialog";
 import {MatButton} from "@angular/material/button";
 import {MatFormField, MatInput, MatSuffix} from "@angular/material/input";
@@ -9,6 +10,7 @@ import {ApiService} from "../../../../core/services/api.service";
 @Component({
   selector: 'app-offered-price',
   imports: [
+    CommonModule,
     MatDialogContent,
     MatDialogActions,
     MatButton,
@@ -23,35 +25,44 @@ import {ApiService} from "../../../../core/services/api.service";
   styleUrl: './offered-price.component.css'
 })
 export class OfferedPriceComponent {
-  price: number = 0; // Inicializa el precio a 0
-  request: any; // Variable para almacenar la solicitud
+  price: number = 0;
+  request: any;
+  errorMessage = "";
+  isSubmitting = false;
 
   constructor(
       private apiService: ApiService,
       public dialogRef: MatDialogRef<OfferedPriceComponent>,
-      @Inject(MAT_DIALOG_DATA) public data: any // Recibe datos opcionales
-  ) {console.log('Datos recibidos en OfferedPriceComponent:', this.data.request); // Verificar los datos
-    this.request=data.request; // Asigna la solicitud recibida a la variable
+      @Inject(MAT_DIALOG_DATA) public data: any
+  ) {
+    this.request = data.request;
   }
 
-// Método para cerrar el diálogo
-  closeDialog(): void {
-    console.log('Price value', this.price); // Verificar el valor del precio
+  cancel(): void {
+    this.dialogRef.close(false);
+  }
 
-    // Actualizar el objeto request
+  submitQuote(): void {
+    this.errorMessage = "";
+
+    if (this.price == null || this.price <= 0) {
+      this.errorMessage = "Ingresa un precio mayor a 0.";
+      return;
+    }
+
+    this.isSubmitting = true;
     this.request.price = this.price;
     this.request.status = "Cotizado";
 
-    // Enviar la solicitud actualizada
     this.apiService.editRequestById(this.request.id, this.request).subscribe({
-      next: (response) => {
-        console.log('Request actualizado:', response);
+      next: () => {
+        this.isSubmitting = false;
+        this.dialogRef.close(true);
       },
-      error: (err) => {
-        console.error('Error al actualizar el request:', err);
+      error: () => {
+        this.isSubmitting = false;
+        this.errorMessage = "No se pudo enviar la cotización. Inténtalo de nuevo.";
       }
     });
-
-    this.dialogRef.close();
   }
 }

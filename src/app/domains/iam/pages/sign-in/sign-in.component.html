@@ -41,6 +41,8 @@
               <a href="/sign-up" class="register-link">¿Deseas registrarte?</a>
           </div>
 
+          <p class="form-error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
         <button mat-raised-button color="primary" class="login-button" [disabled]="loginForm.invalid">
           Iniciar Sesión
         </button>

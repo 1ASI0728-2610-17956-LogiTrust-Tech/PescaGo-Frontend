@@ -17,18 +17,21 @@ export class RequestStatusComponent implements OnInit {
   constructor(private apiService: ApiService) {}
 
   ngOnInit(): void {
-    this.entrepreneurId = parseInt(localStorage.getItem('entrepreneurId') || '0', 10); // Recuperar el id
-    console.log('Entrepreneur ID:', this.entrepreneurId);
+    this.entrepreneurId = parseInt(localStorage.getItem('entrepreneurId') || '0', 10);
 
     if (this.entrepreneurId) {
       this.apiService.getRequestsByEntrepreneurId(this.entrepreneurId).subscribe({
         next: (requests) => {
-          this.requestData = requests;
+          this.requestData = requests ?? [];
         },
-        error: (err) => {
-          console.error("Error al cargar los requests:", err);
+        error: () => {
+          this.requestData = [];
         },
       });
     }
+  }
+
+  get visibleRequests(): any[] {
+    return this.requestData.filter((request) => request.status !== 'Pagado');
   }
 }

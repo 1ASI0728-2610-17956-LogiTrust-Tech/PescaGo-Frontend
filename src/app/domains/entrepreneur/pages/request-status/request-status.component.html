@@ -1,5 +1,4 @@
 <div class="request-status-container">
-  <!-- Header -->
   <div class="header">
     <div class="header-left">
       <img
@@ -13,15 +12,18 @@
       <a [routerLink]="['/entrepreneur/home']">
         <img
           src="assets/images/home-icon.png"
-          alt="Home"
+          alt="Inicio"
           class="header-icon-right"
         />
       </a>
     </div>
   </div>
 
-  <!-- Table -->
-  <table class="status-table">
+  <p class="empty-state" *ngIf="visibleRequests.length === 0">
+    No hay solicitudes todavía.
+  </p>
+
+  <table class="status-table" *ngIf="visibleRequests.length > 0">
     <thead>
       <tr>
         <th></th>
@@ -32,8 +34,8 @@
         <th>Pagar</th>
       </tr>
     </thead>
-    <tbody *ngFor="let request of requestData">
-      <tr *ngIf="request.status !== 'Pagado'"  >
+    <tbody>
+      <tr *ngFor="let request of visibleRequests">
         <td><input type="checkbox" /></td>
         <td>{{ request.carrierName }}</td>
         <td>{{ request.packageDescription }}</td>
@@ -50,15 +52,13 @@
         </td>
         <td *ngIf="request.status !== 'Cotizado'">
         </td>
-
       </tr>
     </tbody>
   </table>
 
-  <!-- Cancel Button -->
   <div class="button-container">
     <button class="cancel-button" [routerLink]="['/entrepreneur/home']">
-      Cancelar
+      Volver
     </button>
   </div>
 </div>

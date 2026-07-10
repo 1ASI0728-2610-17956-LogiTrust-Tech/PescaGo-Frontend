@@ -142,3 +142,12 @@ input[type="checkbox"] {
 input[type="checkbox"]:checked {
   background-color: #1a2a44;
 }
+
+.empty-state {
+  text-align: center;
+  color: #555;
+  padding: 24px 12px;
+  background: #fff;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}

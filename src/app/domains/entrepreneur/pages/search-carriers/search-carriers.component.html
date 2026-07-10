@@ -14,7 +14,12 @@
   </div>
 
   <!-- Carriers List -->
-  <div class="carriers-list">
+  <p class="empty-state" *ngIf="loadError">{{ loadError }}</p>
+  <p class="empty-state" *ngIf="!loadError && filteredCarriers.length === 0">
+    No hay empresas de transporte disponibles.
+  </p>
+
+  <div class="carriers-list" *ngIf="filteredCarriers.length > 0">
     <div class="carrier-item" *ngFor="let carrier of filteredCarriers">
       <input type="checkbox" [(ngModel)]="carrier.selected" />
       <img

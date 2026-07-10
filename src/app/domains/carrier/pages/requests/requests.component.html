@@ -1,5 +1,4 @@
 <div class="request-status-container">
-    <!-- Header -->
     <div class="header">
         <div class="header-left">
             <img
@@ -13,15 +12,19 @@
             <a [routerLink]="['/carrier/home']">
                 <img
                         src="assets/images/home-icon.png"
-                        alt="Home"
+                        alt="Inicio"
                         class="header-icon-right"
                 />
             </a>
         </div>
     </div>
 
-    <!-- Table -->
-    <table class="status-table">
+    <p class="empty-state" *ngIf="loadError">{{ loadError }}</p>
+    <p class="empty-state" *ngIf="!loadError && requestData.length === 0">
+        No hay solicitudes todavía.
+    </p>
+
+    <table class="status-table" *ngIf="requestData.length > 0">
         <thead>
         <tr>
             <th></th>
@@ -45,14 +48,13 @@
                 <img
                         src="assets/images/image22.png"
                         class="pay-package"
-                        alt="Detalles del Paquete"
+                        alt="Detalles del paquete"
                         (click)="openPacketDetails(request)"
                 />
             </td>
             <td *ngIf="request.status === 'Pendiente'">
                 <div
                         class="pay-circle"
-                        alt="Detalles del Paquete"
                         (click)="openOfferedPrice(request)"
                 ></div>
             </td>
@@ -67,10 +69,9 @@
         </tbody>
     </table>
 
-    <!-- Cancel Button -->
     <div class="button-container">
         <button class="cancel-button" [routerLink]="['/carrier/home']">
-            Cancelar
+            Volver
         </button>
     </div>
 </div>

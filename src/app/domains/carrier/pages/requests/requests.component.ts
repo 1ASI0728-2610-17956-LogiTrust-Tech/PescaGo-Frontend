@@ -20,37 +20,50 @@ import {ApiService} from "../../../../core/services/api.service";
 export class RequestsComponent implements OnInit {
   requestData: any[] = [];
   carrierId: number | null = null;
+  loadError = "";
 
   constructor(private dialog: MatDialog, private apiService: ApiService) {}
 
   ngOnInit(): void {
-    this.carrierId = parseInt(localStorage.getItem('carrierId') || '0', 10); // Recuperar el id
-    console.log('Carrier ID:', this.carrierId);
+    this.carrierId = parseInt(localStorage.getItem('carrierId') || '0', 10);
+    this.loadRequests();
+  }
 
-    if (this.carrierId) {
-      this.apiService.getRequestsByCarrierId(this.carrierId).subscribe({
-        next: (requests) => {
-          this.requestData = requests; // Asignar los datos obtenidos
-          console.log('Request Data:', this.requestData);
-        },
-        error: (err) => {
-          console.error('Error al obtener las solicitudes:', err);
-        }
-      });
+  loadRequests(): void {
+    if (!this.carrierId) {
+      this.requestData = [];
+      return;
     }
+
+    this.apiService.getRequestsByCarrierId(this.carrierId).subscribe({
+      next: (requests) => {
+        this.requestData = requests ?? [];
+        this.loadError = "";
+      },
+      error: () => {
+        this.requestData = [];
+        this.loadError = "No se pudieron cargar las solicitudes.";
+      }
+    });
   }
 
   openPacketDetails(request:any): void {
     this.dialog.open(PacketDetailsComponent, {
-      data: {request}, // Puedes pasar datos al componente si es necesario
-      panelClass: 'carrier-packet-details-dialog-container', // Clase CSS personalizada está en styles.css
+      data: {request},
+      panelClass: 'carrier-packet-details-dialog-container',
     });
   }
 
   openOfferedPrice(request:any): void {
-    this.dialog.open(OfferedPriceComponent, {
-      data: {request}, // Puedes pasar datos al componente si es necesario
-      panelClass: 'carrier-offered-price-dialog-container', // Clase CSS personalizada está en styles.css
+    const dialogRef = this.dialog.open(OfferedPriceComponent, {
+      data: {request},
+      panelClass: 'carrier-offered-price-dialog-container',
+    });
+
+    dialogRef.afterClosed().subscribe((quoted) => {
+      if (quoted) {
+        this.loadRequests();
+      }
     });
   }
 }

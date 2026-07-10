@@ -1,10 +1,9 @@
 <div class="hired-services-container">
-  <!-- Header -->
   <div class="header">
     <div class="header-left">
       <img
         src="assets/images/servicios_boton.png"
-        alt="boxes"
+        alt="Servicios contratados"
         class="header-icon-left"
       />
       <h1>Servicios Contratados</h1>
@@ -14,33 +13,56 @@
       <a [routerLink]="['/entrepreneur/home']">
         <img
           src="assets/images/home-icon.png"
-          alt="Home"
+          alt="Inicio"
           class="header-icon-right"
         />
       </a>
     </div>
   </div>
 
-  <!-- Services Table -->
-  <table class="services-table">
+  <p class="empty-state" *ngIf="loadError">{{ loadError }}</p>
+
+  <p class="empty-state" *ngIf="!loadError && visibleServices.length === 0">
+    No hay servicios pendientes ni confirmados todavía.
+  </p>
+
+  <table class="services-table" *ngIf="visibleServices.length > 0">
     <thead>
       <tr>
         <th>Nombre de las Empresas</th>
         <th>Descripción del Paquete</th>
+        <th>Estado</th>
         <th>Detalles del Vehículo</th>
         <th>Detalles del Conductor</th>
         <th>Fecha y Hora de la Solicitud</th>
       </tr>
     </thead>
-    <tbody *ngFor="let service of hiredServices">
-      <tr *ngIf="service.status === 'Confirmado'" >
+    <tbody>
+      <tr *ngFor="let service of visibleServices">
         <td>{{ service.carrierName }}</td>
         <td>{{ service.packageDescription }}</td>
         <td>
-            {{ service.carrierData.vehicleBrand }}
-            {{ service.carrierData.plate }}
+          <span
+            class="status-badge"
+            [class.pending]="isPending(service)"
+            [class.confirmed]="service.status === 'Confirmado'"
+          >
+            {{ statusLabel(service) }}
+          </span>
         </td>
-        <td>{{ service.carrierData.driver }}</td>
+        <td>
+          <ng-container *ngIf="!isPending(service); else pendingVehicle">
+            {{ service.carrierData?.vehicleBrand }}
+            {{ service.carrierData?.plate }}
+          </ng-container>
+          <ng-template #pendingVehicle>Pendiente de asignar</ng-template>
+        </td>
+        <td>
+          <ng-container *ngIf="!isPending(service); else pendingDriver">
+            {{ service.carrierData?.driver }}
+          </ng-container>
+          <ng-template #pendingDriver>Pendiente de asignar</ng-template>
+        </td>
         <td>{{ service.pickupDateTime | date : "short" }}</td>
       </tr>
     </tbody>

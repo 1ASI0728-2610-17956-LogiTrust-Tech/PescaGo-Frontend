@@ -23,6 +23,7 @@ export class ConfirmedServicesComponent implements OnInit {
   hiredServices: any[] = [];
   requestData: any[] = [];
   carrierId: number | null = null;
+  loadError = "";
 
   constructor(private dialog: MatDialog,private apiService: ApiService) {
   }
@@ -31,43 +32,67 @@ export class ConfirmedServicesComponent implements OnInit {
     return this.requestData.find(request => request.id === hiredService.requestId);
   }
 
+  get pendingServices(): any[] {
+    return this.hiredServices.filter((service) => service.status === 'Pendiente');
+  }
+
+  get confirmedServices(): any[] {
+    return this.hiredServices.filter((service) => service.status === 'Confirmado');
+  }
+
   ngOnInit(): void {
-    this.carrierId = parseInt(localStorage.getItem('carrierId') || '0', 10); // Recuperar el id
-    console.log("Carrier ID:", this.carrierId);
+    this.carrierId = parseInt(localStorage.getItem('carrierId') || '0', 10);
+    this.loadData();
+  }
 
-    if (this.carrierId) {
-      this.apiService.getHiredServicesByCarrierId(this.carrierId).subscribe({
-        next: (services) => {
-          this.hiredServices = services;
-        },
-        error: (err) => {
-          console.error("Error al cargar los servicios contratados:", err);
-        },
-      });
-
-      this.apiService.getRequestsByCarrierId(this.carrierId).subscribe({
-        next: (requests) => {
-          this.requestData = requests;
-        },
-        error: (err) => {
-          console.error("Error al cargar los requests:", err);
-        },
-      });
-
+  loadData(): void {
+    if (!this.carrierId) {
+      this.hiredServices = [];
+      this.requestData = [];
+      return;
     }
+
+    this.apiService.getHiredServicesByCarrierId(this.carrierId).subscribe({
+      next: (services) => {
+        this.hiredServices = services ?? [];
+        this.loadError = "";
+      },
+      error: () => {
+        this.hiredServices = [];
+        this.loadError = "No se pudieron cargar los servicios.";
+      },
+    });
+
+    this.apiService.getRequestsByCarrierId(this.carrierId).subscribe({
+      next: (requests) => {
+        this.requestData = requests ?? [];
+      },
+      error: () => {
+        this.requestData = [];
+      },
+    });
   }
 
   openPacketDetails(request:any): void {
+    if (!request) {
+      return;
+    }
     this.dialog.open(PacketDetailsComponent, {
-      data: {request}, // Puedes pasar datos al componente si es necesario
-      panelClass: 'carrier-packet-details-dialog-container', // Clase CSS personalizada está en styles.css
+      data: {request},
+      panelClass: 'carrier-packet-details-dialog-container',
     });
   }
+
   openShippingInfo(service:any): void {
-    this.dialog.open(ShippingInfoComponent, {
-      data: {service}, // Puedes pasar datos al componente si es necesario
-      panelClass: 'carrier-shipping-info-dialog-container', // Clase CSS personalizada está en styles.css
+    const dialogRef = this.dialog.open(ShippingInfoComponent, {
+      data: {service},
+      panelClass: 'carrier-shipping-info-dialog-container',
     });
 
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        this.loadData();
+      }
+    });
   }
 }
