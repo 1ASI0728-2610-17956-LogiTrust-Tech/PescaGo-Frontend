@@ -55,6 +55,18 @@ export class ApiService {
         );
     }
 
+    getCarrierByUserId(userId: number): Observable<any> {
+        return this.http.get<any>(`${this.apiUrl}/carriers/by-user/${userId}`).pipe(
+            map((carrier) => {
+                if (carrier) {
+                    return carrier;
+                } else {
+                    throw new Error('No se encontró un carrier para este usuario.');
+                }
+            })
+        );
+    }
+
     getEntrepreneurById(id: number): Observable<any> {
         return this.http.get<any>(`${this.apiUrl}/entreprenuers/${id}`).pipe(
             map((entrepreneur) => {

@@ -47,18 +47,16 @@ export class SignInComponent {
         next: (user) => {
           console.log(user);
             if (user.role === 'carrier') {
-
-              // Obtener el id del entrepreneur
-              this.apiService.getCarrierById(user.id).subscribe({
-
+              this.apiService.getCarrierByUserId(user.id).subscribe({
                 next: (carrier) => {
-                  localStorage.setItem('userId', carrier.userId); // Guardar el id en localStorage
-                  localStorage.setItem('carrierId', carrier.id); // Guardar el id en localStorage
-                  localStorage.setItem('carrierName', carrier.name); // Guardar el id en localStorage
+                  localStorage.setItem('userId', String(user.id));
+                  localStorage.setItem('carrierId', String(carrier.id));
+                  localStorage.setItem('role', user.role);
+                  localStorage.setItem('carrierName', carrier.name);
                   this.router.navigate(['/carrier/home']);
                 },
-                error: (err) => {
-                  console.error('Error al obtener carrier', err);
+                error: () => {
+                  this.errorMessage = 'No se encontró el perfil de carrier asociado a este usuario.';
                 }
               });
 
@@ -68,9 +66,10 @@ export class SignInComponent {
               this.apiService.getEntrepreneurById(user.id).subscribe({
 
                 next: (entrepreneur) => {
-                  localStorage.setItem('userId', entrepreneur.userId); // Guardar el id en localStorage
-                  localStorage.setItem('entrepreneurId', entrepreneur.id); // Guardar el id en localStorage
-                  localStorage.setItem('entrepreneurName', entrepreneur.name); // Guardar el id en localStorage
+                  localStorage.setItem('userId', String(user.id));
+                  localStorage.setItem('entrepreneurId', String(entrepreneur.id));
+                  localStorage.setItem('role', user.role);
+                  localStorage.setItem('entrepreneurName', entrepreneur.name);
 
                   this.router.navigate(['/entrepreneur/home']);
                 },
