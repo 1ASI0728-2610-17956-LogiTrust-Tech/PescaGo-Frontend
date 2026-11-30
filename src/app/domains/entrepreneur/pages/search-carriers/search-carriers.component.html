@@ -31,6 +31,14 @@
         <div class="carrier-details">
           <h3>{{ carrier.name }}</h3>
           <p>{{ carrier.description }}</p>
+          <div class="documentation" *ngIf="documentationCopy(carrier.id) as copy">
+            <span class="documentation-badge" [ngClass]="'tone-' + copy.tone" [attr.title]="copy.explanation">
+              {{ copy.label }}
+            </span>
+            <span class="documentation-date" *ngIf="documentation[carrier.id]?.lastReviewedAt">
+              Última revisión: {{ documentation[carrier.id].lastReviewedAt | date: 'dd/MM/yyyy' }}
+            </span>
+          </div>
         </div>
         <div class="carrier-districts">
           <p *ngFor="let district of carrier.districts">{{ district }}</p>
@@ -38,6 +46,21 @@
       </div>
     </div>
   </div>
+
+  <details class="documentation-help" *ngIf="documentationNotice">
+    <summary>¿Qué significa «Documentación revisada»?</summary>
+    <p>
+      PescaGo revisa el SOAT, la tarjeta de propiedad, la licencia de conducir y la habilitación sanitaria que sube cada
+      transportista. Una IA lee los datos y una persona del equipo valida cada documento.
+    </p>
+    <ul>
+      <li><strong>Documentación revisada:</strong> sus documentos fueron aprobados y están vigentes.</li>
+      <li><strong>En revisión:</strong> subió documentos que todavía se están revisando.</li>
+      <li><strong>Con observaciones:</strong> algún documento está observado, rechazado o vencido.</li>
+      <li><strong>Sin documentación:</strong> todavía no subió documentos.</li>
+    </ul>
+    <p class="documentation-notice">{{ documentationNotice }}</p>
+  </details>
 
   <!-- Submit Button -->
   <div class="button-container">
