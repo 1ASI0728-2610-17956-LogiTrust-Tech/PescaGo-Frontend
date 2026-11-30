@@ -29,7 +29,7 @@ export const authV2Interceptor: HttpInterceptorFn = (req, next) => {
                 && req.url !== loginEndpoint
             ) {
                 authV2Service.logoutV2();
-                void router.navigate(['/sign-in-v2']);
+                void router.navigate(['/sign-in']);
             }
             return throwError(() => error);
         })

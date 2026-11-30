@@ -4,9 +4,15 @@ import {MatFormField, MatInput, MatLabel, MatSuffix} from "@angular/material/inp
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {ApiService} from "../../../../core/services/api.service";
 import { Router } from '@angular/router';
+import { SessionService, SignInError, SignInErrorCode } from '../../../../core/auth/session.service';
 
+const ERROR_MESSAGES: Record<SignInErrorCode, string> = {
+  INVALID_CREDENTIALS: 'Correo o contraseña incorrectos. Verifica tus datos e inténtalo de nuevo.',
+  MISSING_PROFILE: 'Tu usuario no tiene un perfil de transportista o empresario asociado.',
+  UNSUPPORTED_ROLE: 'Tu tipo de usuario todavía no tiene acceso a la plataforma web.',
+  UNKNOWN: 'No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.'
+};
 
 @Component({
   selector: 'app-sign-in',
@@ -29,10 +35,11 @@ import { Router } from '@angular/router';
 export class SignInComponent {
   loginForm: FormGroup;
   errorMessage: string | null = null;
+  isSubmitting = false;
 
   constructor(
       private fb: FormBuilder,
-      private apiService: ApiService,
+      private sessionService: SessionService,
       private router: Router
   ) {
     this.loginForm = this.fb.group({
@@ -42,48 +49,24 @@ export class SignInComponent {
   }
 
   onSubmit(): void {
-    if (this.loginForm.valid) {
-      this.errorMessage = null;
-      const { email, password } = this.loginForm.value;
-      this.apiService.authenticateUser(email, password).subscribe({
-        next: (user) => {
-            if (user.role === 'carrier') {
-              this.apiService.getCarrierByUserId(user.id).subscribe({
-                next: (carrier) => {
-                  localStorage.setItem('userId', String(user.id));
-                  localStorage.setItem('carrierId', String(carrier.id));
-                  localStorage.setItem('role', user.role);
-                  localStorage.setItem('carrierName', carrier.name);
-                  this.router.navigate(['/carrier/home']);
-                },
-                error: () => {
-                  this.errorMessage = 'No se encontró el perfil de transportista asociado a este usuario.';
-                }
-              });
-
-            } else if (user.role === 'entrepreneur') {
-              this.apiService.getEntrepreneurById(user.id).subscribe({
-                next: (entrepreneur) => {
-                  localStorage.setItem('userId', String(user.id));
-                  localStorage.setItem('entrepreneurId', String(entrepreneur.id));
-                  localStorage.setItem('role', user.role);
-                  localStorage.setItem('entrepreneurName', entrepreneur.name);
-
-                  this.router.navigate(['/entrepreneur/home']);
-                },
-                error: () => {
-                  this.errorMessage = 'No se encontró el perfil de empresario asociado a este usuario.';
-                }
-              });
-            } else {
-              this.errorMessage = 'Rol de usuario no reconocido.';
-            }
-        },
-        error: () => {
-          this.errorMessage = 'No se pudo iniciar sesión. Verifica tus credenciales e inténtalo de nuevo.';
-        }
-      });
+    if (this.loginForm.invalid || this.isSubmitting) {
+      return;
     }
+    this.errorMessage = null;
+    this.isSubmitting = true;
+    const { email, password } = this.loginForm.value;
+
+    this.sessionService.signIn(email, password).subscribe({
+      next: ({ homePath }) => {
+        this.isSubmitting = false;
+        void this.router.navigate([homePath]);
+      },
+      error: (error: unknown) => {
+        this.isSubmitting = false;
+        const code = error instanceof SignInError ? error.code : 'UNKNOWN';
+        this.errorMessage = ERROR_MESSAGES[code];
+      }
+    });
   }
 
 }
