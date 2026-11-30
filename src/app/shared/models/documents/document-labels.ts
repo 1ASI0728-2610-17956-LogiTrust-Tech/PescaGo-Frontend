@@ -1,4 +1,4 @@
-import { DocumentStatus, DocumentType, DocumentationStatus, ObservationSeverity } from './document.models';
+import { CarrierDocument, DocumentStatus, DocumentType, DocumentationStatus, ObservationSeverity } from './document.models';
 
 /** Spanish copy for HU-08 screens, in one place so carrier, reviewer and search screens say the same thing. */
 
@@ -144,4 +144,55 @@ export function canCorrect(status: DocumentStatus): boolean {
 /** Statuses where the right move is uploading a new version. */
 export function needsNewVersion(status: DocumentStatus): boolean {
     return status === 'ILLEGIBLE' || status === 'REJECTED' || status === 'EXPIRED';
+}
+
+// ------------------------------------------------------------------ dates
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DISPLAY_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+
+/** The backend stores yyyy-MM-dd; people read and type dd/mm/aaaa. Other values pass through unchanged. */
+export function toDisplayDate(value: string | null | undefined): string {
+    const text = (value ?? '').trim();
+    const match = ISO_DATE.exec(text);
+    return match ? `${match[3]}/${match[2]}/${match[1]}` : text;
+}
+
+/** dd/mm/aaaa (or d/m/aaaa) → yyyy-MM-dd. Anything else is returned trimmed so the backend can flag it. */
+export function toIsoDate(value: string | null | undefined): string {
+    const text = (value ?? '').trim();
+    const match = DISPLAY_DATE.exec(text);
+    return match ? `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}` : text;
+}
+
+/** Today's date (browser time zone) as yyyy-MM-dd, comparable as a string with expiresAt. */
+export function todayIsoDate(now: Date = new Date()): string {
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/** True when the expiry date is already in the past ("Venció el…" instead of "Vence el…"). */
+export function isPastDate(isoDate: string | null | undefined, today: string = todayIsoDate()): boolean {
+    return !!isoDate && ISO_DATE.test(isoDate) && isoDate < today;
+}
+
+// ------------------------------------------------------------------ status explanation
+
+/**
+ * The backend reports provider outages (HTTP 429/5xx, timeouts) with this phrase. In that case the file is fine
+ * and asking for "a sharper photo" would mislead the carrier.
+ */
+const SERVICE_UNAVAILABLE_MARKER = 'servicio de ia no disponible';
+
+export const SERVICE_UNAVAILABLE_EXPLANATION =
+    'El servicio de lectura con IA no respondió. Tu archivo está bien: vuelve a subirlo en unos minutos.';
+
+export function isServiceUnavailable(document: Pick<CarrierDocument, 'status' | 'extraction'>): boolean {
+    return document.status === 'ILLEGIBLE'
+        && (document.extraction?.error ?? '').toLowerCase().includes(SERVICE_UNAVAILABLE_MARKER);
+}
+
+export function statusExplanation(document: Pick<CarrierDocument, 'status' | 'extraction'>): string {
+    return isServiceUnavailable(document) ? SERVICE_UNAVAILABLE_EXPLANATION : statusCopy(document.status).explanation;
 }

@@ -21,7 +21,9 @@ import {
     DOCUMENT_STATUS_COPY,
     MAX_UPLOAD_MB,
     documentTypeLabel,
-    statusCopy
+    isPastDate,
+    statusCopy,
+    statusExplanation
 } from '../../../../shared/models/documents/document-labels';
 
 /** HU-08a — carrier uploads documents and follows their review status. */
@@ -54,6 +56,8 @@ export class DocumentsComponent implements OnInit {
         .map((status) => ({ status, ...DOCUMENT_STATUS_COPY[status] }));
     readonly typeLabel = documentTypeLabel;
     readonly statusCopy = statusCopy;
+    readonly statusExplanation = statusExplanation;
+    readonly isPastDate = isPastDate;
 
     types: DocumentTypeInfo[] = [];
     documents: CarrierDocument[] = [];

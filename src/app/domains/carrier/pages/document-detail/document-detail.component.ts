@@ -23,8 +23,13 @@ import {
     canCorrect,
     documentTypeLabel,
     fieldLabel,
+    isPastDate,
+    isServiceUnavailable,
     needsNewVersion,
-    statusCopy
+    statusCopy,
+    statusExplanation,
+    toDisplayDate,
+    toIsoDate
 } from '../../../../shared/models/documents/document-labels';
 
 export interface FieldRow {
@@ -60,6 +65,9 @@ export interface FieldRow {
 export class DocumentDetailComponent implements OnInit, OnDestroy {
     readonly typeLabel = documentTypeLabel;
     readonly statusCopy = statusCopy;
+    readonly statusExplanation = statusExplanation;
+    readonly isPastDate = isPastDate;
+    readonly isServiceUnavailable = isServiceUnavailable;
     readonly severityLabels = OBSERVATION_SEVERITY_LABELS;
     readonly actionLabels = HISTORY_ACTION_LABELS;
     readonly actorLabels = ACTOR_LABELS;
@@ -142,8 +150,10 @@ export class DocumentDetailComponent implements OnInit, OnDestroy {
             if (!control) {
                 continue;
             }
-            const next = (control.value ?? '').trim();
-            const current = (row.field?.value ?? '').trim();
+            // Dates are shown as dd/mm/aaaa but stored as yyyy-MM-dd: compare the stored form, so that merely
+            // displaying a date never counts as a correction.
+            const next = row.isDate ? toIsoDate(control.value) : (control.value ?? '').trim();
+            const current = row.isDate ? toIsoDate(row.field?.value) : (row.field?.value ?? '').trim();
             if (next !== current) {
                 changes[row.key] = next;
             }
@@ -203,6 +213,11 @@ export class DocumentDetailComponent implements OnInit, OnDestroy {
         });
     }
 
+    /** How a stored value is shown to people (dates as dd/mm/aaaa). */
+    displayValue(row: FieldRow, value: string | null | undefined): string {
+        return row.isDate ? toDisplayDate(value) : (value ?? '');
+    }
+
     observationsFor(key: string): string[] {
         return (this.document?.observations ?? [])
             .filter((observation) => observation.fieldKey === key)
@@ -229,7 +244,7 @@ export class DocumentDetailComponent implements OnInit, OnDestroy {
     private buildForm(): void {
         const controls: Record<string, FormControl<string>> = {};
         for (const row of this.rows) {
-            controls[row.key] = new FormControl<string>(row.field?.value ?? '', { nonNullable: true });
+            controls[row.key] = new FormControl<string>(this.displayValue(row, row.field?.value), { nonNullable: true });
         }
         this.fieldsForm = new FormGroup(controls);
         if (!this.editable) {

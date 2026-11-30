@@ -20,16 +20,16 @@
       <section class="panel status-panel" [ngClass]="'border-' + statusCopy(document.status).tone" aria-live="polite">
         <div class="status-row">
           <span class="status-chip" [ngClass]="'tone-' + statusCopy(document.status).tone">{{ statusCopy(document.status).label }}</span>
-          <span class="meta" *ngIf="document.expiresAt">Vence el {{ document.expiresAt | date: 'dd/MM/yyyy' }}</span>
+          <span class="meta" *ngIf="document.expiresAt">{{ isPastDate(document.expiresAt) ? 'Venció' : 'Vence' }} el {{ document.expiresAt | date: 'dd/MM/yyyy' }}</span>
         </div>
-        <p class="explanation">{{ statusCopy(document.status).explanation }}</p>
+        <p class="explanation">{{ statusExplanation(document) }}</p>
 
         <div class="reviewer-comment" *ngIf="document.decision?.comment">
           <strong>Comentario del revisor</strong>
           <p>{{ document.decision?.comment }}</p>
         </div>
 
-        <div class="extraction-error" *ngIf="document.status === 'ILLEGIBLE' && document.extraction?.error">
+        <div class="extraction-error" *ngIf="document.status === 'ILLEGIBLE' && document.extraction?.error && !isServiceUnavailable(document)">
           <strong>Motivo</strong>
           <p>{{ document.extraction?.error }}</p>
         </div>
@@ -37,7 +37,7 @@
         <a mat-raised-button color="primary" *ngIf="showNewVersion"
            [routerLink]="['/carrier/documents']"
            [queryParams]="{ type: document.documentType, vehicleId: document.vehicleId }">
-          Subir nueva versión
+          {{ isServiceUnavailable(document) ? 'Volver a subir' : 'Subir nueva versión' }}
         </a>
       </section>
 
@@ -73,7 +73,7 @@
                   Confianza {{ row.field?.confidence | percent: '1.0-0' }}
                 </span>
                 <span *ngIf="row.field?.corrected && row.field?.extractedValue" class="confidence">
-                  La IA leyó: {{ row.field?.extractedValue }}
+                  La IA leyó: {{ displayValue(row, row.field?.extractedValue) }}
                 </span>
               </p>
               <p class="field-observation" *ngFor="let message of observationsFor(row.key)">{{ message }}</p>
