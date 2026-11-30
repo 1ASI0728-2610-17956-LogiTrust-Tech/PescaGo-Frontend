@@ -10,6 +10,7 @@ import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { routes } from './app.routes';
 import { authV2Guard } from './core/auth/auth-v2.guard';
 import { carrierRoleGuard } from './core/auth/carrier-role.guard';
+import { reviewerRoleGuard } from './core/auth/role.guard';
 import { AuthV2Service } from './core/auth/auth-v2.service';
 import { environment } from '../enviroments/enviroment';
 
@@ -60,13 +61,13 @@ describe('app routes carrier fleet protection', () => {
         expect(fleetRoute?.canActivate?.[1]).toBe(carrierRoleGuard);
     });
 
-    it('should redirect to sign-in-v2 when navigating to carrier/fleet without v2 token', async () => {
+    it('should redirect to sign-in when navigating to carrier/fleet without v2 token', async () => {
         await router.navigateByUrl('/carrier/fleet');
 
-        expect(router.url).toBe('/sign-in-v2');
+        expect(router.url).toBe('/sign-in');
     });
 
-    it('should redirect to sign-in-v2 when navigating to carrier/fleet with non-CARRIER v2 session', async () => {
+    it('should redirect to sign-in when navigating to carrier/fleet with non-CARRIER v2 session', async () => {
         localStorage.setItem('pescago.v2.accessToken', 'mock-token');
         localStorage.setItem('pescago.v2.profile', JSON.stringify({
             userId: 20,
@@ -78,7 +79,7 @@ describe('app routes carrier fleet protection', () => {
 
         await router.navigateByUrl('/carrier/fleet');
 
-        expect(router.url).toBe('/sign-in-v2');
+        expect(router.url).toBe('/sign-in');
     });
 
     it('should allow navigation to carrier/fleet with authenticated CARRIER v2 session', async () => {
@@ -99,5 +100,29 @@ describe('app routes carrier fleet protection', () => {
 
         const request = httpMock.expectOne(`${environment.apiV2Url}/fleet/vehicles`);
         request.flush([]);
+    });
+
+    it('should protect reviewer/documents with authV2Guard and reviewerRoleGuard', () => {
+        const reviewerRoute = routes.find((route) => route.path === 'reviewer/documents');
+
+        expect(reviewerRoute?.canActivate?.[0]).toBe(authV2Guard);
+        expect(reviewerRoute?.canActivate?.[1]).toBe(reviewerRoleGuard);
+    });
+
+    it('should send old sign-in-v2 links to the unified sign-in', async () => {
+        await router.navigateByUrl('/sign-in-v2');
+
+        expect(router.url).toBe('/sign-in');
+    });
+
+    it('should keep carriers out of the reviewer area', async () => {
+        localStorage.setItem('pescago.v2.accessToken', 'mock-token');
+        localStorage.setItem('pescago.v2.profile', JSON.stringify({
+            userId: 10, username: 'carrier-user', email: 'carrier@example.com', role: 'CARRIER', profile: null
+        }));
+
+        await router.navigateByUrl('/reviewer/documents');
+
+        expect(router.url).toBe('/sign-in');
     });
 });
