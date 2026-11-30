@@ -111,6 +111,45 @@ describe('DocumentDetailComponent', () => {
         expect(text).not.toContain('Datos leídos por la IA');
     });
 
+    it('shows dates as dd/mm/aaaa without counting the display format as a correction', async () => {
+        await setup();
+
+        expect(component.fieldsForm.controls['validTo'].value).toBe('31/03/2027');
+        expect(component.changedFields()).toEqual({});
+    });
+
+    it('sends an edited date in the stored yyyy-MM-dd format', async () => {
+        await setup();
+        documentsService.correctFields.and.returnValue(of(testDocument()));
+        component.fieldsForm.controls['validTo'].setValue('1/4/2027');
+
+        component.saveCorrections();
+
+        expect(documentsService.correctFields).toHaveBeenCalledWith(5, { validTo: '2027-04-01' });
+    });
+
+    it('says "Venció" for an expiry date in the past', async () => {
+        await setup(testDocument({ expiresAt: '2020-05-31' }));
+
+        expect(fixture.nativeElement.textContent).toContain('Venció el 31/05/2020');
+    });
+
+    it('does not ask for a sharper photo when the AI service was unavailable', async () => {
+        await setup(testDocument({
+            status: 'ILLEGIBLE', fields: [], observations: [],
+            extraction: {
+                engine: 'gemini', model: 'm', durationMs: 900,
+                error: 'No se pudo analizar el documento (servicio de IA no disponible). Vuelve a subirlo más tarde. (HTTP 503)'
+            }
+        }));
+        const text: string = fixture.nativeElement.textContent;
+
+        expect(text).toContain('Tu archivo está bien');
+        expect(text).not.toContain('foto más nítida');
+        expect(text).not.toContain('HTTP 503');
+        expect(text).toContain('Volver a subir');
+    });
+
     it('opens the original file in a new tab', async () => {
         await setup();
         documentsService.downloadFile.and.returnValue(of(new Blob(['%PDF'], { type: 'application/pdf' })));

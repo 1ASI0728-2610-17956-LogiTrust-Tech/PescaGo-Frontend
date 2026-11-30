@@ -75,9 +75,9 @@
               </h3>
               <p class="meta">
                 Versión {{ document.documentVersion }} · subido el {{ document.createdAt | date: 'dd/MM/yyyy HH:mm' }}
-                <ng-container *ngIf="document.expiresAt"> · vence el {{ document.expiresAt | date: 'dd/MM/yyyy' }}</ng-container>
+                <ng-container *ngIf="document.expiresAt"> · {{ isPastDate(document.expiresAt) ? 'venció' : 'vence' }} el {{ document.expiresAt | date: 'dd/MM/yyyy' }}</ng-container>
               </p>
-              <p class="explanation">{{ statusCopy(document.status).explanation }}</p>
+              <p class="explanation">{{ statusExplanation(document) }}</p>
               <p class="observations" *ngIf="blockingCount(document) > 0">
                 {{ blockingCount(document) }} observación(es) importante(s)
               </p>
