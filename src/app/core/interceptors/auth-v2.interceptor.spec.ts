@@ -108,6 +108,6 @@ describe('authV2Interceptor', () => {
 
         expect(authV2Service.getAccessToken()).toBeNull();
         expect(authV2Service.getProfile()).toBeNull();
-        expect(routerNavigateSpy).toHaveBeenCalledWith(['/sign-in-v2']);
+        expect(routerNavigateSpy).toHaveBeenCalledWith(['/sign-in']);
     });
 });

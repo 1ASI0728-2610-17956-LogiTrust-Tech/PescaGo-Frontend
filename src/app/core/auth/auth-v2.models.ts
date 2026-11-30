@@ -1,4 +1,4 @@
-export type CanonicalRole = 'CARRIER' | 'ENTREPRENEUR' | 'ADMIN' | 'LEGACY_USER';
+export type CanonicalRole = 'CARRIER' | 'ENTREPRENEUR' | 'REVIEWER' | 'ADMIN' | 'LEGACY_USER';
 
 export interface BusinessProfile {
     type: string;

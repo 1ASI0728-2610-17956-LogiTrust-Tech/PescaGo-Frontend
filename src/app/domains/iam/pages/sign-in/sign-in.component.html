@@ -43,8 +43,8 @@
 
           <p class="form-error" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-        <button mat-raised-button color="primary" class="login-button" [disabled]="loginForm.invalid">
-          Iniciar Sesión
+        <button mat-raised-button color="primary" class="login-button" [disabled]="loginForm.invalid || isSubmitting">
+          {{ isSubmitting ? 'Ingresando…' : 'Iniciar Sesión' }}
         </button>
       </form>
     </div>

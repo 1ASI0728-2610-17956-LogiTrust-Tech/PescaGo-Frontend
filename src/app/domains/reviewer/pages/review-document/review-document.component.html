@@ -1,0 +1,141 @@
+<div class="documents-page">
+  <header class="page-header">
+    <div>
+      <a class="back-link" routerLink="/reviewer/documents">← Bandeja de revisión</a>
+      <h1 *ngIf="document">{{ typeLabel(document.documentType) }}<span *ngIf="vehiclePlate"> · {{ vehiclePlate }}</span></h1>
+      <h1 *ngIf="!document">Documento</h1>
+      <p *ngIf="document">
+        {{ carrierName || ('Transportista #' + document.carrierId) }} · versión {{ document.documentVersion }}
+        · {{ document.originalFilename }} · subido el {{ document.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+      </p>
+    </div>
+  </header>
+
+  <main class="page-content wide">
+    <p class="loading-state" *ngIf="isLoading">Cargando documento…</p>
+    <p class="error-message" role="alert" *ngIf="loadError">{{ loadError }}</p>
+
+    <ng-container *ngIf="document">
+      <section class="panel status-panel" [ngClass]="'border-' + statusCopy(document.status).tone">
+        <div class="status-row">
+          <span class="status-chip" [ngClass]="'tone-' + statusCopy(document.status).tone">{{ statusCopy(document.status).label }}</span>
+          <span class="meta" *ngIf="document.expiresAt">{{ isPastDate(document.expiresAt) ? 'Venció' : 'Vence' }} el {{ document.expiresAt | date: 'dd/MM/yyyy' }}</span>
+          <span class="meta" *ngIf="document.extraction">Leído por: {{ document.extraction.engine }}<ng-container *ngIf="document.extraction.model"> ({{ document.extraction.model }})</ng-container></span>
+        </div>
+        <div class="reviewer-comment" *ngIf="document.decision">
+          <strong>Decisión registrada el {{ document.decision.decidedAt | date: 'dd/MM/yyyy HH:mm' }}</strong>
+          <p *ngIf="document.decision.comment">{{ document.decision.comment }}</p>
+        </div>
+        <div class="extraction-error" *ngIf="document.status === 'ILLEGIBLE' && document.extraction?.error">
+          <strong>Motivo</strong>
+          <p>{{ document.extraction?.error }}</p>
+        </div>
+      </section>
+
+      <div class="review-layout">
+        <section class="panel file-panel" aria-labelledby="file-title">
+          <div class="panel-title-row">
+            <h2 id="file-title">Archivo original</h2>
+            <button type="button" class="link-button" *ngIf="rawFileUrl" (click)="openFileInNewTab()">Abrir en otra pestaña</button>
+          </div>
+          <p class="loading-state" *ngIf="isLoadingFile">Cargando archivo…</p>
+          <p class="error-message" *ngIf="fileError">{{ fileError }}</p>
+          <iframe *ngIf="fileUrl" class="file-frame" [src]="fileUrl" title="Archivo original del documento"></iframe>
+          <img *ngIf="imageUrl" class="file-image" [src]="imageUrl" alt="Archivo original del documento" />
+        </section>
+
+        <div class="side-column">
+          <section class="panel" *ngIf="document.observations.length > 0" aria-labelledby="obs-title">
+            <h2 id="obs-title">Observaciones automáticas</h2>
+            <ul class="observation-list">
+              <li *ngFor="let observation of document.observations" [ngClass]="'severity-' + observation.severity">
+                <span class="severity">{{ severityLabels[observation.severity] }}</span>
+                {{ observation.message }}
+              </li>
+            </ul>
+          </section>
+
+          <section class="panel" *ngIf="rows.length > 0" aria-labelledby="fields-title">
+            <h2 id="fields-title">Datos leídos</h2>
+            <p class="hint">Compara cada dato con el archivo. Los corregidos por el transportista muestran lo que leyó la IA.</p>
+            <table class="fields-table">
+              <tbody>
+                <tr *ngFor="let row of rows">
+                  <th scope="row">{{ row.label }}</th>
+                  <td>
+                    <span class="field-value" *ngIf="row.displayValue">{{ row.displayValue }}</span>
+                    <span class="badge missing" *ngIf="!row.displayValue">No se leyó</span>
+                    <div class="field-meta">
+                      <span class="badge corrected" *ngIf="row.field?.corrected">Corregido por el transportista</span>
+                      <span class="badge low" *ngIf="row.lowConfidence">Lectura poco segura</span>
+                      <span *ngIf="row.field?.corrected && row.extractedDisplayValue">La IA leyó: {{ row.extractedDisplayValue }}</span>
+                      <span *ngIf="!row.field?.corrected && row.field?.confidence !== null && row.field?.confidence !== undefined">
+                        Confianza {{ row.field?.confidence | percent: '1.0-0' }}
+                      </span>
+                      <span *ngIf="row.key === 'plate' && vehiclePlate">Placa registrada: {{ vehiclePlate }}</span>
+                    </div>
+                    <p class="field-observation" *ngFor="let message of row.observations">{{ message }}</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="panel decision-panel" aria-labelledby="decision-title">
+            <h2 id="decision-title">Decisión</h2>
+            <p class="hint" *ngIf="!canDecide && !decisionMessage">Solo se deciden documentos en revisión. Este ya no está pendiente.</p>
+            <p class="success-message" role="status" *ngIf="decisionMessage">{{ decisionMessage }}</p>
+
+            <form *ngIf="canDecide" [formGroup]="decisionForm" (ngSubmit)="submitDecision()">
+              <fieldset class="decision-options">
+                <legend class="sr-only">Decisión</legend>
+                <label *ngFor="let option of decisions" class="decision-option" [class.selected]="selectedDecision === option"
+                       [ngClass]="'option-' + option">
+                  <input type="radio" formControlName="decision" [value]="option" />
+                  <span>
+                    <strong>{{ decisionLabels[option].label }}</strong>
+                    <small>{{ decisionLabels[option].help }}</small>
+                  </span>
+                </label>
+              </fieldset>
+
+              <p class="hint warning" *ngIf="selectedDecision === 'APPROVED' && blockingCount > 0">
+                Hay {{ blockingCount }} observación(es) importante(s). Para aprobar igual, justifica la decisión.
+              </p>
+
+              <label class="comment-label" for="decision-comment">
+                Comentario {{ commentRequired ? '(obligatorio)' : '(opcional)' }}
+              </label>
+              <textarea id="decision-comment" formControlName="comment" rows="4" maxlength="1000"
+                        placeholder="Ej.: La foto del SOAT está cortada; sube la página completa."></textarea>
+
+              <p class="error-message" role="alert" *ngIf="decisionError">{{ decisionError }}</p>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-button" [disabled]="isSubmitting">
+                  {{ isSubmitting ? 'Registrando…' : 'Registrar decisión' }}
+                </button>
+              </div>
+            </form>
+
+            <a class="link-button" *ngIf="!canDecide" routerLink="/reviewer/documents">Volver a la bandeja</a>
+          </section>
+
+          <section class="panel" aria-labelledby="history-title">
+            <h2 id="history-title">Historial</h2>
+            <p class="empty-state" *ngIf="history.length === 0">Sin movimientos registrados.</p>
+            <ol class="timeline" *ngIf="history.length > 0">
+              <li *ngFor="let event of history">
+                <span class="when">{{ event.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                <span class="what">{{ actionLabels[event.action] || event.action }}</span>
+                <span class="who">{{ actorLabels[event.actorRole] || event.actorRole }}</span>
+              </li>
+            </ol>
+          </section>
+        </div>
+      </div>
+
+      <p class="hint notice">La revisión de PescaGo no reemplaza una certificación oficial.</p>
+    </ng-container>
+  </main>
+</div>

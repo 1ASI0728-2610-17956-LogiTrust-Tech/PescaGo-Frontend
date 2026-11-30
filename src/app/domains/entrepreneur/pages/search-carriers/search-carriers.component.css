@@ -134,3 +134,53 @@ input[type="checkbox"]:checked {
   border-radius: 8px;
   margin: 16px 0;
 }
+
+/* HU-02 documentation status */
+.documentation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.documentation-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.documentation-date {
+  font-size: 12px;
+  color: #475569;
+}
+
+.tone-neutral { background: #e2e8f0; color: #334155; }
+.tone-info { background: #dbeafe; color: #1e40af; }
+.tone-success { background: #dcfce7; color: #166534; }
+.tone-warning { background: #fef3c7; color: #92400e; }
+.tone-danger { background: #fee2e2; color: #991b1b; }
+
+.documentation-help {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  color: #334155;
+  font-size: 14px;
+}
+
+.documentation-help summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #1a2a44;
+}
+
+.documentation-notice {
+  font-style: italic;
+  color: #475569;
+}

@@ -10,5 +10,5 @@ export const authV2Guard: CanActivateFn = () => {
         return true;
     }
 
-    return router.createUrlTree(['/sign-in-v2']);
+    return router.createUrlTree(['/sign-in']);
 };

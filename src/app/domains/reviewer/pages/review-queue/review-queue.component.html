@@ -1,0 +1,84 @@
+<div class="documents-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Revisión documental</p>
+      <h1>{{ reviewerName }}</h1>
+      <p>La IA lee los documentos y marca observaciones. Tú decides: aprobar, observar o rechazar.</p>
+    </div>
+    <button type="button" class="logout-button" (click)="logout()">Cerrar sesión</button>
+  </header>
+
+  <main class="page-content">
+    <section class="metrics" *ngIf="metrics" aria-label="Indicadores de los últimos 30 días">
+      <div class="metric">
+        <span class="metric-value">{{ metrics.pendingReview }}</span>
+        <span class="metric-label">Pendientes ahora</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">{{ metrics.decisionsInWindow }}</span>
+        <span class="metric-label">Decisiones (30 días)</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">{{ metrics.approvalRate === null ? '—' : (metrics.approvalRate | percent: '1.0-0') }}</span>
+        <span class="metric-label">Tasa de aprobación</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">{{ metrics.averageHoursToFirstDecision === null ? '—' : (metrics.averageHoursToFirstDecision | number: '1.0-1') + ' h' }}</span>
+        <span class="metric-label">Tiempo medio hasta decidir</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="queue-toolbar">
+        <div class="tabs" role="tablist" aria-label="Filtrar por estado">
+          <button type="button" role="tab" *ngFor="let tab of tabs"
+                  class="tab" [class.active]="tab.status === status"
+                  [attr.aria-selected]="tab.status === status"
+                  (click)="selectTab(tab.status)">
+            {{ tab.label }}
+          </button>
+        </div>
+        <button type="button" class="link-button" (click)="refresh()" [disabled]="isLoading">Actualizar</button>
+      </div>
+
+      <p class="loading-state" *ngIf="isLoading">Cargando documentos…</p>
+      <p class="error-message" role="alert" *ngIf="loadError">{{ loadError }}</p>
+      <p class="empty-state" *ngIf="!isLoading && !loadError && items.length === 0">
+        {{ status === 'PENDING_REVIEW' ? 'No hay documentos pendientes. ¡Bandeja al día!' : 'No hay documentos en este estado.' }}
+      </p>
+
+      <ul class="queue-list" *ngIf="!isLoading && items.length > 0">
+        <li *ngFor="let item of items">
+          <a class="queue-item" [routerLink]="['/reviewer/documents', item.id]">
+            <div class="queue-main">
+              <h3>
+                {{ typeLabel(item.documentType) }}
+                <span class="plate" *ngIf="item.vehiclePlate">· {{ item.vehiclePlate }}</span>
+              </h3>
+              <p class="meta">
+                {{ item.carrierName || ('Transportista #' + item.carrierId) }} · versión {{ item.documentVersion }}
+                · subido el {{ item.uploadedAt | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+            </div>
+            <div class="queue-side">
+              <span class="status-chip" [ngClass]="'tone-' + statusCopy(item.status).tone">{{ statusCopy(item.status).label }}</span>
+              <span class="badge blocking" *ngIf="item.blockingObservations > 0">
+                {{ item.blockingObservations }} importante{{ item.blockingObservations === 1 ? '' : 's' }}
+              </span>
+              <span class="badge clean" *ngIf="item.blockingObservations === 0 && item.status === 'PENDING_REVIEW'">Sin observaciones importantes</span>
+              <span class="waiting" *ngIf="item.status === 'PENDING_REVIEW'">Esperando {{ waitingHours(item) }} h</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <nav class="pager" *ngIf="totalPages > 1" aria-label="Paginación">
+        <button type="button" class="link-button" (click)="goToPage(page - 1)" [disabled]="page === 0 || isLoading">← Anterior</button>
+        <span>Página {{ page + 1 }} de {{ totalPages }} · {{ totalElements }} documentos</span>
+        <button type="button" class="link-button" (click)="goToPage(page + 1)" [disabled]="page + 1 >= totalPages || isLoading">Siguiente →</button>
+      </nav>
+    </section>
+
+    <p class="hint notice">La revisión de PescaGo no reemplaza una certificación oficial.</p>
+  </main>
+</div>

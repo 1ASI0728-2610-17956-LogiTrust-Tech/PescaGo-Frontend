@@ -6,7 +6,6 @@ import { RequestStatusComponent } from "./domains/entrepreneur/pages/request-sta
 import { HiredServicesComponent } from "./domains/entrepreneur/pages/hired-services/hired-services.component";
 import { CreateRequestComponent } from "./domains/entrepreneur/pages/create-request/create-request.component";
 import { SignInComponent } from "./domains/iam/pages/sign-in/sign-in.component";
-import { SignInV2Component } from "./domains/iam/pages/sign-in-v2/sign-in-v2.component";
 import { SignUpComponent } from "./domains/iam/pages/sign-up/sign-up.component";
 import { PaymentGatewayComponent } from "./domains/entrepreneur/pages/payment-gateway/payment-gateway.component";
 import {RegisterCarrierComponent} from "./domains/iam/pages/register-carrier/register-carrier.component";
@@ -17,12 +16,13 @@ import {PacketDetailsComponent} from "./domains/carrier/components/packet-detail
 import {FleetComponent} from "./domains/carrier/pages/fleet/fleet.component";
 import {authV2Guard} from "./core/auth/auth-v2.guard";
 import {carrierRoleGuard} from "./core/auth/carrier-role.guard";
+import { reviewerRoleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
   { path: "", redirectTo: "sign-in", pathMatch: "full" }, // Redirige a Home por defecto
 
   { path: "sign-in", component: SignInComponent },
-  { path: "sign-in-v2", component: SignInV2Component },
+  { path: "sign-in-v2", redirectTo: "sign-in", pathMatch: "full" }, // login v2 is now the main login
   { path: "sign-up", component: SignUpComponent },
   { path: "register-carrier", component:RegisterCarrierComponent },
   { path: "register-entrepreneur", component: RegisterEntreprenuerComponent },
@@ -40,8 +40,29 @@ export const routes: Routes = [
     component: FleetComponent,
     canActivate: [authV2Guard, carrierRoleGuard]
   },
+  {
+    path: "carrier/documents",
+    loadComponent: () => import("./domains/carrier/pages/documents/documents.component").then((m) => m.DocumentsComponent),
+    canActivate: [authV2Guard, carrierRoleGuard]
+  },
+  {
+    path: "carrier/documents/:id",
+    loadComponent: () => import("./domains/carrier/pages/document-detail/document-detail.component").then((m) => m.DocumentDetailComponent),
+    canActivate: [authV2Guard, carrierRoleGuard]
+  },
   { path: "carrier/confirmed-services", component: ConfirmedServicesComponent },
   { path: "carrier/requests", component: RequestsComponent },
   { path: "carrier/packet-details", component: PacketDetailsComponent },
+
+  {
+    path: "reviewer/documents",
+    loadComponent: () => import("./domains/reviewer/pages/review-queue/review-queue.component").then((m) => m.ReviewQueueComponent),
+    canActivate: [authV2Guard, reviewerRoleGuard]
+  },
+  {
+    path: "reviewer/documents/:id",
+    loadComponent: () => import("./domains/reviewer/pages/review-document/review-document.component").then((m) => m.ReviewDocumentComponent),
+    canActivate: [authV2Guard, reviewerRoleGuard]
+  },
 
 ];

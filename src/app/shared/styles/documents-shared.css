@@ -1,0 +1,124 @@
+/* Shared look for HU-08 screens (carrier documents, document detail, reviewer queue). Same palette as fleet. */
+
+.documents-page {
+  min-height: 100vh;
+  background-color: #e8f1ff;
+  font-family: Arial, sans-serif;
+}
+
+.page-header {
+  background-color: #1a2a44;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 32px;
+}
+
+.page-header h1 {
+  margin: 4px 0 8px;
+  font-size: 32px;
+}
+
+.page-header p {
+  margin: 0;
+  color: #dbeafe;
+  max-width: 720px;
+}
+
+.back-link {
+  color: #bfdbfe;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  text-decoration: underline;
+}
+
+.page-content {
+  padding: 24px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.panel {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+}
+
+.panel h2 {
+  margin-top: 0;
+  color: #1a2a44;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.hint {
+  color: #475569;
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.hint.warning {
+  color: #b45309;
+}
+
+.error-message {
+  color: #b91c1c;
+  margin: 8px 0;
+}
+
+.success-message {
+  color: #15803d;
+  margin: 8px 0;
+}
+
+.loading-state,
+.empty-state {
+  color: #475569;
+  padding: 16px 0;
+  text-align: center;
+}
+
+.status-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.tone-neutral { background: #e2e8f0; color: #334155; }
+.tone-info { background: #dbeafe; color: #1e40af; }
+.tone-success { background: #dcfce7; color: #166534; }
+.tone-warning { background: #fef3c7; color: #92400e; }
+.tone-danger { background: #fee2e2; color: #991b1b; }
+
+@media (max-width: 640px) {
+  .page-header,
+  .page-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

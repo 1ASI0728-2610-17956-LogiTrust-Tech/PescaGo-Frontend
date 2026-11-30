@@ -2,11 +2,13 @@ import {Component, OnInit} from '@angular/core';
 import {Router, RouterLink} from "@angular/router";
 import {ApiService} from "../../../../core/services/api.service";
 import {AuthV2Service} from "../../../../core/auth/auth-v2.service";
+import {MatIcon} from "@angular/material/icon";
 
 @Component({
   selector: 'app-home',
     imports: [
-        RouterLink
+        RouterLink,
+        MatIcon
     ],
   templateUrl: './home.component.html',
   standalone: true,

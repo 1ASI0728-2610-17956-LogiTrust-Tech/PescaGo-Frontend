@@ -29,11 +29,11 @@ describe('authV2Guard', () => {
         expect(router.createUrlTree).not.toHaveBeenCalled();
     });
 
-    it('should redirect to sign-in-v2 when token is missing', () => {
+    it('should redirect to sign-in when token is missing', () => {
         authV2Service.isAuthenticated.and.returnValue(false);
 
         TestBed.runInInjectionContext(() => authV2Guard({} as never, {} as never));
 
-        expect(router.createUrlTree).toHaveBeenCalledWith(['/sign-in-v2']);
+        expect(router.createUrlTree).toHaveBeenCalledWith(['/sign-in']);
     });
 });

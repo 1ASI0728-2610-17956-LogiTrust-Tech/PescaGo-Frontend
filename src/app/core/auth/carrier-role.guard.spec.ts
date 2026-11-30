@@ -30,20 +30,20 @@ describe('carrierRoleGuard', () => {
         expect(authV2Service.hasRole).toHaveBeenCalledWith('CARRIER');
     });
 
-    it('should redirect ENTREPRENEUR users to sign-in-v2', () => {
+    it('should redirect ENTREPRENEUR users to sign-in', () => {
         authV2Service.isAuthenticated.and.returnValue(true);
         authV2Service.hasRole.and.returnValue(false);
 
         TestBed.runInInjectionContext(() => carrierRoleGuard({} as never, {} as never));
 
-        expect(router.createUrlTree).toHaveBeenCalledWith(['/sign-in-v2']);
+        expect(router.createUrlTree).toHaveBeenCalledWith(['/sign-in']);
     });
 
-    it('should redirect unauthenticated users to sign-in-v2', () => {
+    it('should redirect unauthenticated users to sign-in', () => {
         authV2Service.isAuthenticated.and.returnValue(false);
 
         TestBed.runInInjectionContext(() => carrierRoleGuard({} as never, {} as never));
 
-        expect(router.createUrlTree).toHaveBeenCalledWith(['/sign-in-v2']);
+        expect(router.createUrlTree).toHaveBeenCalledWith(['/sign-in']);
     });
 });

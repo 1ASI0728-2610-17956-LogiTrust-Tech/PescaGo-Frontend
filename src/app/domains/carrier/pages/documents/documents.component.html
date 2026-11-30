@@ -1,0 +1,107 @@
+<div class="documents-page">
+  <header class="page-header">
+    <div>
+      <a class="back-link" routerLink="/carrier/home">← Inicio</a>
+      <h1>Mis documentos</h1>
+      <p>Sube tus documentos para que PescaGo los revise. La IA lee los datos y una persona los valida.</p>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <p class="error-message" role="alert" *ngIf="loadError">{{ loadError }}</p>
+    <p class="loading-state" *ngIf="isLoading">Cargando tus documentos…</p>
+
+    <ng-container *ngIf="!isLoading && !loadError">
+      <section class="panel upload-panel" aria-labelledby="upload-title">
+        <h2 id="upload-title">Subir documento</h2>
+
+        <form [formGroup]="uploadForm" (ngSubmit)="submit()">
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Tipo de documento</mat-label>
+              <mat-select formControlName="documentType" (selectionChange)="onTypeChange()">
+                <mat-option *ngFor="let info of types" [value]="info.type">{{ typeLabel(info.type) }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" *ngIf="needsVehicle && vehicles.length > 0">
+              <mat-label>Vehículo</mat-label>
+              <mat-select formControlName="vehicleId">
+                <mat-option *ngFor="let vehicle of vehicles" [value]="vehicle.id">{{ vehicle.plate }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <p class="hint warning" *ngIf="needsVehicle && vehicles.length === 0">
+            Este documento se asocia a un vehículo y aún no tienes vehículos activos.
+            <a routerLink="/carrier/fleet">Registra uno en Mi flota</a>.
+          </p>
+
+          <div class="file-field">
+            <label class="file-label" for="document-file">Archivo (PDF, JPG o PNG, hasta {{ maxUploadMb }} MB)</label>
+            <input id="document-file" type="file" [accept]="acceptAttribute" (change)="onFileSelected($event)" />
+            <p class="hint" *ngIf="selectedFile">{{ selectedFile.name }} · {{ formatSize(selectedFile.size) }}</p>
+            <p class="error-message" role="alert" *ngIf="fileError">{{ fileError }}</p>
+          </div>
+
+          <p class="hint">Consejo: toma la foto con buena luz, sin reflejos y con el documento completo.</p>
+
+          <div *ngIf="isUploading" class="uploading" aria-live="polite">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+            <p>Subiendo y leyendo el documento con IA. Puede tardar unos segundos…</p>
+          </div>
+
+          <p class="error-message" role="alert" *ngIf="uploadError">{{ uploadError }}</p>
+
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="!canSubmit()">
+              {{ isUploading ? 'Subiendo…' : 'Subir documento' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="list-title">
+        <h2 id="list-title">Documentos enviados</h2>
+
+        <p class="empty-state" *ngIf="documents.length === 0">Todavía no subiste documentos.</p>
+
+        <ul class="document-list" *ngIf="documents.length > 0">
+          <li class="document-card" *ngFor="let document of documents">
+            <div class="document-main">
+              <h3>
+                {{ typeLabel(document.documentType) }}
+                <span class="vehicle" *ngIf="plateFor(document.vehicleId) as plate">· {{ plate }}</span>
+              </h3>
+              <p class="meta">
+                Versión {{ document.documentVersion }} · subido el {{ document.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                <ng-container *ngIf="document.expiresAt"> · {{ isPastDate(document.expiresAt) ? 'venció' : 'vence' }} el {{ document.expiresAt | date: 'dd/MM/yyyy' }}</ng-container>
+              </p>
+              <p class="explanation">{{ statusExplanation(document) }}</p>
+              <p class="observations" *ngIf="blockingCount(document) > 0">
+                {{ blockingCount(document) }} observación(es) importante(s)
+              </p>
+            </div>
+            <div class="document-side">
+              <span class="status-chip" [ngClass]="'tone-' + statusCopy(document.status).tone">
+                {{ statusCopy(document.status).label }}
+              </span>
+              <a mat-stroked-button color="primary" [routerLink]="['/carrier/documents', document.id]">Ver detalle</a>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <details class="panel legend">
+        <summary>¿Qué significa cada estado?</summary>
+        <dl>
+          <ng-container *ngFor="let item of statusLegend">
+            <dt><span class="status-chip" [ngClass]="'tone-' + item.tone">{{ item.label }}</span></dt>
+            <dd>{{ item.explanation }}</dd>
+          </ng-container>
+        </dl>
+        <p class="hint">La revisión de PescaGo no reemplaza una certificación oficial.</p>
+      </details>
+    </ng-container>
+  </main>
+</div>
