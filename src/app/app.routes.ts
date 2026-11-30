@@ -59,5 +59,10 @@ export const routes: Routes = [
     loadComponent: () => import("./domains/reviewer/pages/review-queue/review-queue.component").then((m) => m.ReviewQueueComponent),
     canActivate: [authV2Guard, reviewerRoleGuard]
   },
+  {
+    path: "reviewer/documents/:id",
+    loadComponent: () => import("./domains/reviewer/pages/review-document/review-document.component").then((m) => m.ReviewDocumentComponent),
+    canActivate: [authV2Guard, reviewerRoleGuard]
+  },
 
 ];

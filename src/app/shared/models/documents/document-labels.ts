@@ -196,3 +196,34 @@ export function isServiceUnavailable(document: Pick<CarrierDocument, 'status' | 
 export function statusExplanation(document: Pick<CarrierDocument, 'status' | 'extraction'>): string {
     return isServiceUnavailable(document) ? SERVICE_UNAVAILABLE_EXPLANATION : statusCopy(document.status).explanation;
 }
+
+// ------------------------------------------------------------------ reviewer
+
+export const REVIEW_DECISION_LABELS: Record<'APPROVED' | 'OBSERVED' | 'REJECTED', { label: string; help: string }> = {
+    APPROVED: {
+        label: 'Aprobar',
+        help: 'Los datos coinciden con el archivo y el documento es válido.'
+    },
+    OBSERVED: {
+        label: 'Observar',
+        help: 'El transportista debe corregir algo. Explica qué en el comentario.'
+    },
+    REJECTED: {
+        label: 'Rechazar',
+        help: 'El documento no sirve (otro documento, adulterado, ilegible). Tendrá que subir uno nuevo.'
+    }
+};
+
+/** Queue tabs: what a reviewer filters by. EXPIRED is derived and cannot be filtered. */
+export const REVIEW_QUEUE_TABS: { status: DocumentStatus; label: string }[] = [
+    { status: 'PENDING_REVIEW', label: 'Pendientes' },
+    { status: 'OBSERVED', label: 'Observados' },
+    { status: 'APPROVED', label: 'Aprobados' },
+    { status: 'REJECTED', label: 'Rechazados' },
+    { status: 'ILLEGIBLE', label: 'Ilegibles' }
+];
+
+/** Mirrors the backend rule: a comment is required to observe or reject, and to approve with blocking observations. */
+export function decisionNeedsComment(decision: 'APPROVED' | 'OBSERVED' | 'REJECTED', blockingObservations: number): boolean {
+    return decision !== 'APPROVED' || blockingObservations > 0;
+}

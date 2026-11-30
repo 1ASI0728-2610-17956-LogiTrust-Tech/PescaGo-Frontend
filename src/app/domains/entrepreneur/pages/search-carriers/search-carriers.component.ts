@@ -2,7 +2,11 @@ import { Component, OnInit } from "@angular/core";
 import { RouterLink, Router } from "@angular/router";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
+import { catchError, of } from "rxjs";
 import {ApiService} from "../../../../core/services/api.service";
+import { DocumentationStatusService } from "../../../../core/services/documentation-status.service";
+import { CarrierDocumentationStatusResource } from "../../../../shared/models/documents/review.models";
+import { DOCUMENTATION_STATUS_COPY, StatusCopy } from "../../../../shared/models/documents/document-labels";
 
 @Component({
   selector: "app-search-carriers",
@@ -28,7 +32,15 @@ export class SearchCarriersComponent implements OnInit {
   entrepreneurId: number | null = null;
   loadError = "";
 
-  constructor(private router: Router,private apiService: ApiService) {}
+  /** HU-02: documentation status per carrier id (only status, scope and dates are public). */
+  documentation: Record<number, CarrierDocumentationStatusResource> = {};
+  documentationNotice = "";
+
+  constructor(
+    private router: Router,
+    private apiService: ApiService,
+    private documentationStatusService: DocumentationStatusService
+  ) {}
 
   ngOnInit(): void {
     this.filteredCarriers = [...this.carriersData];
@@ -40,10 +52,28 @@ export class SearchCarriersComponent implements OnInit {
         this.carriersData = carriers;
         this.filteredCarriers = [...this.carriersData];
         this.loadError = "";
+        this.loadDocumentationStatus();
       },
       error: () => {
         this.loadError = "No se pudieron cargar las empresas de transporte.";
       },
+    });
+  }
+
+  documentationCopy(carrierId: number): StatusCopy | null {
+    const status = this.documentation[carrierId]?.status;
+    return status ? DOCUMENTATION_STATUS_COPY[status] ?? null : null;
+  }
+
+  private loadDocumentationStatus(): void {
+    const ids = this.carriersData.map((carrier) => carrier.id);
+    // The badge is extra information: if the status cannot be loaded, the search still works without it.
+    this.documentationStatusService.forCarriers(ids).pipe(catchError(() => of([]))).subscribe((statuses) => {
+      this.documentation = {};
+      for (const status of statuses) {
+        this.documentation[status.carrierId] = status;
+      }
+      this.documentationNotice = statuses[0]?.notice ?? "";
     });
   }
 
