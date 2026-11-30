@@ -9,6 +9,7 @@ export type DocumentStatus =
     | 'OBSERVED'
     | 'APPROVED'
     | 'REJECTED'
+    | 'SUPERSEDED'
     | 'EXPIRED';
 
 export type ObservationSeverity = 'INFO' | 'WARNING' | 'BLOCKING';
