@@ -1,0 +1,110 @@
+<div class="documents-page">
+  <header class="page-header">
+    <div>
+      <a class="back-link" routerLink="/carrier/documents">← Mis documentos</a>
+      <h1 *ngIf="document">{{ typeLabel(document.documentType) }}<span *ngIf="vehiclePlate"> · {{ vehiclePlate }}</span></h1>
+      <h1 *ngIf="!document">Documento</h1>
+      <p *ngIf="document">Versión {{ document.documentVersion }} · {{ document.originalFilename }}</p>
+    </div>
+    <button mat-stroked-button class="header-button" type="button" *ngIf="document" (click)="viewFile()" [disabled]="isOpeningFile">
+      {{ isOpeningFile ? 'Abriendo…' : 'Ver archivo' }}
+    </button>
+  </header>
+
+  <main class="page-content">
+    <p class="loading-state" *ngIf="isLoading">Cargando documento…</p>
+    <p class="error-message" role="alert" *ngIf="loadError">{{ loadError }}</p>
+    <p class="error-message" role="alert" *ngIf="fileError">{{ fileError }}</p>
+
+    <ng-container *ngIf="document">
+      <section class="panel status-panel" [ngClass]="'border-' + statusCopy(document.status).tone" aria-live="polite">
+        <div class="status-row">
+          <span class="status-chip" [ngClass]="'tone-' + statusCopy(document.status).tone">{{ statusCopy(document.status).label }}</span>
+          <span class="meta" *ngIf="document.expiresAt">Vence el {{ document.expiresAt | date: 'dd/MM/yyyy' }}</span>
+        </div>
+        <p class="explanation">{{ statusCopy(document.status).explanation }}</p>
+
+        <div class="reviewer-comment" *ngIf="document.decision?.comment">
+          <strong>Comentario del revisor</strong>
+          <p>{{ document.decision?.comment }}</p>
+        </div>
+
+        <div class="extraction-error" *ngIf="document.status === 'ILLEGIBLE' && document.extraction?.error">
+          <strong>Motivo</strong>
+          <p>{{ document.extraction?.error }}</p>
+        </div>
+
+        <a mat-raised-button color="primary" *ngIf="showNewVersion"
+           [routerLink]="['/carrier/documents']"
+           [queryParams]="{ type: document.documentType, vehicleId: document.vehicleId }">
+          Subir nueva versión
+        </a>
+      </section>
+
+      <section class="panel" *ngIf="document.observations.length > 0" aria-labelledby="obs-title">
+        <h2 id="obs-title">Observaciones automáticas</h2>
+        <p class="hint">Las detectan reglas de PescaGo. No aprueban ni rechazan: ayudan al revisor y a ti a corregir.</p>
+        <ul class="observation-list">
+          <li *ngFor="let observation of document.observations" [ngClass]="'severity-' + observation.severity">
+            <span class="severity">{{ severityLabels[observation.severity] }}</span>
+            {{ observation.message }}
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel" *ngIf="document.status !== 'ILLEGIBLE' && document.status !== 'UPLOADED'" aria-labelledby="fields-title">
+        <h2 id="fields-title">Datos leídos por la IA</h2>
+        <p class="hint" *ngIf="editable">Si algún dato está mal o falta, corrígelo y guarda. Tu corrección reemplaza lo que leyó la IA.</p>
+        <p class="hint" *ngIf="!editable">Este documento ya no se puede editar.</p>
+
+        <form [formGroup]="fieldsForm" (ngSubmit)="saveCorrections()">
+          <div class="field-grid">
+            <div class="field-row" *ngFor="let row of rows">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ row.label }}</mat-label>
+                <input matInput [formControlName]="row.key" [placeholder]="row.isDate ? 'dd/mm/aaaa' : ''" />
+                <mat-hint *ngIf="row.isDate">Formato dd/mm/aaaa</mat-hint>
+              </mat-form-field>
+              <p class="field-meta">
+                <span *ngIf="row.field?.corrected" class="badge corrected">Corregido por ti</span>
+                <span *ngIf="!row.field" class="badge missing">No se leyó</span>
+                <span *ngIf="row.lowConfidence" class="badge low">Lectura poco segura</span>
+                <span *ngIf="row.field?.confidence !== null && row.field?.confidence !== undefined && !row.field?.corrected" class="confidence">
+                  Confianza {{ row.field?.confidence | percent: '1.0-0' }}
+                </span>
+                <span *ngIf="row.field?.corrected && row.field?.extractedValue" class="confidence">
+                  La IA leyó: {{ row.field?.extractedValue }}
+                </span>
+              </p>
+              <p class="field-observation" *ngFor="let message of observationsFor(row.key)">{{ message }}</p>
+            </div>
+          </div>
+
+          <p class="error-message" role="alert" *ngIf="saveError">{{ saveError }}</p>
+          <p class="success-message" role="status" *ngIf="saveMessage">{{ saveMessage }}</p>
+
+          <div class="form-actions" *ngIf="editable">
+            <button mat-button type="button" (click)="resetForm()" [disabled]="isSaving">Deshacer cambios</button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="isSaving">
+              {{ isSaving ? 'Guardando…' : 'Guardar correcciones' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="history-title">
+        <h2 id="history-title">Historial</h2>
+        <p class="empty-state" *ngIf="history.length === 0">Sin movimientos registrados.</p>
+        <ol class="timeline" *ngIf="history.length > 0">
+          <li *ngFor="let event of history">
+            <span class="when">{{ event.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+            <span class="what">{{ actionLabels[event.action] || event.action }}</span>
+            <span class="who">{{ actorLabels[event.actorRole] || event.actorRole }}</span>
+          </li>
+        </ol>
+      </section>
+
+      <p class="hint notice">La revisión de PescaGo no reemplaza una certificación oficial.</p>
+    </ng-container>
+  </main>
+</div>

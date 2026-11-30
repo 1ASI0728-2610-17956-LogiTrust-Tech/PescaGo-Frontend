@@ -16,7 +16,6 @@ import {PacketDetailsComponent} from "./domains/carrier/components/packet-detail
 import {FleetComponent} from "./domains/carrier/pages/fleet/fleet.component";
 import {authV2Guard} from "./core/auth/auth-v2.guard";
 import {carrierRoleGuard} from "./core/auth/carrier-role.guard";
-import { ReviewQueueComponent } from './domains/reviewer/pages/review-queue/review-queue.component';
 import { reviewerRoleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
@@ -41,13 +40,23 @@ export const routes: Routes = [
     component: FleetComponent,
     canActivate: [authV2Guard, carrierRoleGuard]
   },
+  {
+    path: "carrier/documents",
+    loadComponent: () => import("./domains/carrier/pages/documents/documents.component").then((m) => m.DocumentsComponent),
+    canActivate: [authV2Guard, carrierRoleGuard]
+  },
+  {
+    path: "carrier/documents/:id",
+    loadComponent: () => import("./domains/carrier/pages/document-detail/document-detail.component").then((m) => m.DocumentDetailComponent),
+    canActivate: [authV2Guard, carrierRoleGuard]
+  },
   { path: "carrier/confirmed-services", component: ConfirmedServicesComponent },
   { path: "carrier/requests", component: RequestsComponent },
   { path: "carrier/packet-details", component: PacketDetailsComponent },
 
   {
     path: "reviewer/documents",
-    component: ReviewQueueComponent,
+    loadComponent: () => import("./domains/reviewer/pages/review-queue/review-queue.component").then((m) => m.ReviewQueueComponent),
     canActivate: [authV2Guard, reviewerRoleGuard]
   },
 
