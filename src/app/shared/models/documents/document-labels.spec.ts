@@ -1,5 +1,7 @@
 import {
+    HISTORY_ACTION_LABELS,
     isPastDate,
+    statusCopy,
     statusExplanation,
     toDisplayDate,
     toIsoDate,
@@ -30,5 +32,11 @@ describe('document-labels date and status helpers', () => {
 
         expect(statusExplanation(outage)).toContain('Tu archivo está bien');
         expect(statusExplanation(blurry)).toContain('foto más nítida');
+    });
+
+    it('names superseded versions so the carrier understands why they are no longer reviewed', () => {
+        expect(statusCopy('SUPERSEDED').label).toBe('Reemplazado');
+        expect(statusCopy('SUPERSEDED').tone).toBe('neutral');
+        expect(HISTORY_ACTION_LABELS['SUPERSEDED']).toContain('versión más nueva');
     });
 });

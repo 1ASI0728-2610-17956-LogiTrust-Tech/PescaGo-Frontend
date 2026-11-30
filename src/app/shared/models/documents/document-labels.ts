@@ -48,6 +48,11 @@ export const DOCUMENT_STATUS_COPY: Record<DocumentStatus, StatusCopy> = {
         explanation: 'No pudimos leer el archivo. Sube una foto más nítida o el PDF original.',
         tone: 'danger'
     },
+    SUPERSEDED: {
+        label: 'Reemplazado',
+        explanation: 'Subiste una versión más nueva de este documento. Esta ya no se revisa.',
+        tone: 'neutral'
+    },
     EXPIRED: {
         label: 'Vencido',
         explanation: 'El documento ya venció. Sube la versión vigente.',
@@ -110,7 +115,8 @@ export const HISTORY_ACTION_LABELS: Record<string, string> = {
     FIELDS_CORRECTED: 'Campos corregidos',
     REVIEW_APPROVED: 'Aprobado por el revisor',
     REVIEW_OBSERVED: 'Observado por el revisor',
-    REVIEW_REJECTED: 'Rechazado por el revisor'
+    REVIEW_REJECTED: 'Rechazado por el revisor',
+    SUPERSEDED: 'Reemplazado por una versión más nueva'
 };
 
 export const ACTOR_LABELS: Record<string, string> = {
